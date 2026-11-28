@@ -1,0 +1,479 @@
+[
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "List registered hardware adapters.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "list_adapters",
+    "title": "List Adapters"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Return the canonical rule schema and invocation format. LLM MUST call this before registering rules.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "get_rule_schema",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Get Rule Schema"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "List registered input-based rules and their triggers (rule_id -> trigger + description). Used by the LLM to inspect which rule_id corresponds to which trigger(s), especially when multiple rules share similar inputs.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "list_input_rules",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "List Input Rules"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Invoke a registered rule by rule_id and input text. Fire-and-forget: returns immediately without waiting for rule completion.\n\nLLM usage:\n- rule_id: 'rule_X'\n- text: the intended input phrase (used for trigger confirmation inside execution engine)",
+    "inputSchema": {
+      "properties": {
+        "rule_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "text"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "invoke_rule_by_id",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Invoke Rule By Id"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Stop (cancel) a running rule by rule_id. Use only for admin/safety cancellation.",
+    "inputSchema": {
+      "properties": {
+        "rule_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "stop_running_rule",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Stop Running Rule"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Simulate a direct invocation: what the broker would do with it, without sending anything. Same format as invoke_direct: <device_id>.<adapter>.<interface>[:args].\n\nRuns the same contract and policy checks, but nothing is sent, queued or locked, and no grant use, approval or emergency slot is spent. Returns status 'simulated' and 'would': 'send', 'hold' (held for a person; 'outcome' says which kind), 'refuse' (with 'error' and 'detail' naming the policy), or 'cannot'. Use it to check a plan before acting, or to explain to the user what an action would need. The answer can change before the real call, for example if the capability becomes busy or a rate limit runs out.",
+    "inputSchema": {
+      "properties": {
+        "invocation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "invocation"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "simulate_invocation",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Simulate Invocation"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Directly invoke a device capability if that capability is not currently active. Format: <device_id>.<adapter>.<interface>[:args].\n\nDirect invocation path.\nBroker returns once the invocation has been checked against the device's contract; it does not wait for the device to finish.\n\nOutcomes:\n- status 'sent': passed the check and queued for the device.\n- status 'denied': refused; 'error', 'detail' and 'constraint' say which policy was violated, so the invocation can be corrected.\n- status 'pending_approval': held for a human. The call first waits (up to about a minute) for the user to approve it on the approval surface, which lists it; if they do, the command goes ahead and the result says 'approved_while_waiting'. If the wait ends first, 'constraint.digest' identifies it: after the user approves it, call again with the same invocation and approval=<digest>.\n- status 'rejected' with 'capability_in_use': the capability is busy.\n\nAny result may carry 'device_events': things that happened to the device since you last asked about it without a call from you, such as it switching itself off when its lease ran out, or going offline. Pass them on to the user.\n\nSafety:\n- Before dispatch, broker checks if the target capability is currently locked/active.\n- If active, invocation is rejected immediately, unless the contract marks the capability as a safe-state action (such as a stop): that goes ahead, and a rule holding the capability is stopped.",
+    "inputSchema": {
+      "properties": {
+        "invocation": {
+          "type": "string"
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "invocation"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "invoke_direct",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Invoke Direct"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Cancel a command you sent with invoke_direct while it is being carried out, for example an actuator moving towards a position that has become unsafe. Give the correlation_id invoke_direct returned. The broker sends the safe state the device's contract declares for that capability (such as retracting) and releases its lock. Where the contract declares no safe state, nothing is sent and the result says so. Commands sent by a rule are stopped with stop_running_rule.",
+    "inputSchema": {
+      "properties": {
+        "correlation_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "correlation_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "cancel_invocation",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Cancel Invocation"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Explain what happened to an invocation or a rule firing. Give the correlation_id returned by invoke_direct, or recorded against an event. Returns the rules that fired, the device events that triggered them, and each policy decision (dispatched or denied, with the reason), followed by the raw audit records in order.",
+    "inputSchema": {
+      "properties": {
+        "correlation_id": {
+          "type": "string"
+        },
+        "limit": {
+          "default": 200,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "correlation_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "get_audit_trail",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Get Audit Trail"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Pull the current value of a telemetry capability from a device. This is a synchronous request that waits for the device response. Subscription-based telemetry is NOT handled here.",
+    "inputSchema": {
+      "properties": {
+        "device_id": {
+          "type": "string"
+        },
+        "telemetry": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id",
+        "telemetry"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "pull_telemetry",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Pull Telemetry"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Scan all adapters for available hardware devices.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "scan",
+    "title": "Scan"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Connect to a hardware device via adapter.",
+    "inputSchema": {
+      "properties": {
+        "adapter": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "adapter",
+        "address"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "connect_device",
+    "title": "Connect Device"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Disconnect a device: close its session and stop reconnecting it each time the broker starts. Refused while anything is under way on the device (a lock held, a lease running, a switch-off not yet confirmed); switch it to its safe state first. Also forgets a device that did not come back at the last start.",
+    "inputSchema": {
+      "properties": {
+        "device_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "disconnect_device",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Disconnect Device"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "List all currently connected devices.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "list_connected_devices",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "List Connected Devices"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Get the full device contract for a connected device.",
+    "inputSchema": {
+      "properties": {
+        "device_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "get_device_contract",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "Get Device Contract"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "List declared interfaces (capabilities) of a connected device.",
+    "inputSchema": {
+      "properties": {
+        "device_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "list_device_interfaces",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "List Device Interfaces"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "List full capability metadata for a device (name, kind, schema).",
+    "inputSchema": {
+      "properties": {
+        "device_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "list_device_capabilities",
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "title": "List Device Capabilities"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "Return broker health and available tools.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "health",
+    "title": "Health"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "this is search tool for compliance",
+    "inputSchema": {
+      "properties": {
+        "query": {}
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "search",
+    "title": "Search"
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "description": "this is fetch tool for compliance",
+    "inputSchema": {
+      "properties": {
+        "id": {}
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "name": "fetch",
+    "title": "Fetch"
+  }
+]

@@ -10,3 +10,7 @@ build/
 *.elf
 *.hex
 __pycache__/
+# generated sketches (may hold the Wi-Fi password)
+firmware/build-src/
+# board addresses read from serial after flashing
+firmware/addresses/

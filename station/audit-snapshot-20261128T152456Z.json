@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "text": "{\"correlation_id\":\"\",\"found\":0,\"rule_ids\":[],\"triggering_events\":[],\"policy_checks\":[],\"records\":[]}",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "correlation_id": "",
+    "found": 0,
+    "rule_ids": [],
+    "triggering_events": [],
+    "policy_checks": [],
+    "records": []
+  }
+}
