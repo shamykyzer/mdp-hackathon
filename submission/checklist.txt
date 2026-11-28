@@ -1,0 +1,56 @@
+Submission checklist, checked 2026-11-28 against files and the trails saved by scripts/verify_claims.py
+
+Basis: claims-draft.csv (12 rows, all Core 2, all team2_uno), station/trails/*.json, list_connected_devices (only team2_uno on usb_serial connected at check time), rulebooks/, rules/, scripts/run_phase4.py.
+
+CORE REQUIREMENTS (all four needed to be ranked)
+
+1. Five devices, three adapters
+   Status: partly
+   Evidence in claims: none (no device.contract_resolved rows)
+   What exists: rulebooks for team2_uno (usb_serial), team2_alarm and team2_light (BLE), team2_lamp and team2_fan (Wi-Fi). Only team2_uno is connected now.
+   Remaining step: regenerate the ESP32 firmware for team 2 (firmware/build-src/{alarm,light,lamp,fan} still have DEVICE_ID team101_*, and run_phase4.py defaults to --team 101, so pass --team 2), flash, connect all four, then add one claims row per device citing its device.contract_resolved record that names the adapter.
+
+2. Safe limits (every device)
+   Status: partly (team2_uno only)
+   Evidence in claims: working e95a68f3b0e44b08, 519a59e495d44736, 41177befc6514de6, c8088212be6143e5, 253719fc55e74a47, ee581dc461d14e5e, 9ecb605df6a54456, 298e97028c444349; refusing 73f3523ff00e4768 (servo range), 928cfda8929242a7 (buzzer rate), 47fc408e7aaa48a1 (buzzer range), ea3cfbf0cac244ff (set_color rate). All 12 trails match their rows.
+   Remaining step: (a) quote the "what happened" field in rows ee581dc461d14e5e and ea3cfbf0cac244ff (unquoted commas in set_color:1,1,0 and set_color:0,1,0 split the row into extra columns); (b) for team2_alarm (30%), team2_light (50%), team2_lamp (80%, every 2 s) and team2_fan (60%, every 3 s), record one dispatched command inside the cap and one denied above it (magnitude_violation), plus a rate denial for lamp and fan, and add those ids.
+
+3. Human approval
+   Status: not started in the log
+   Evidence in claims: none
+   What exists: rulebooks/team2_light-rulebook-approval.csv (v0.2, set_indicator_color has outcome human_confirmation). run_phase4.py has an approval step.
+   Remaining step: load the v0.2 light rulebook, send set_indicator_color, approve it with a passkey, and cite the three ids (hold, approval.granted, actuation.dispatched); then one refused or timed out request with nothing dispatched.
+
+4. Interlock
+   Status: not started in the log
+   Evidence in claims: none
+   What exists: rules/interlock.json (team2_alarm red 70,0,0 while 0 < team2_uno distance_cm < 50, set_indicator_off on stop; 70 of 255 is under the 30% cap). Whether it is registered on the station is not verified (no read-only tool lists rules).
+   Remaining step: connect team2_alarm, register the rule, then cite rule.fired with its actuation.dispatched (person near), a period with no firing (person far), the on_stop set_indicator_off, and telemetry.stale after unplugging the UNO.
+
+Also: the parking-sensor rows (253719fc55e74a47, ee581dc461d14e5e, 9ecb605df6a54456, ea3cfbf0cac244ff, 298e97028c444349) were sent by scripts/live_mdp_parking.py through invoke_direct (trail owner direct:..., rule_ids empty), not by the rules/uno_*.json station rules. They prove limits, not rule behaviour.
+
+GOING FURTHER (features with prepared files or no setup)
+
+Stale data (2 points)
+   Status: not started in the log
+   Evidence in claims: none
+   Remaining step: the interlock run in run_phase4.py already includes the UNO unplug step; cite the telemetry.stale id and the alarm going off.
+
+Device offline (1 point)
+   Status: not started in the log
+   Evidence in claims: none
+   Remaining step: run_phase4.py offline --team 2 --ble <address>, then cite the actuation.denied id with device_offline.
+
+Emergency stop (1 point)
+   Status: not started in the log
+   Evidence in claims: none
+   What exists: every rulebook defines a safe state (led_off for the UNO, set_indicator_off for the other four).
+   Remaining step: with all five connected, press Stop everything on the approval page and cite stop_all.requested, the safe-state commands and stop_all.finished.
+
+Not on track from current files: Lost connection (the UNO firmware says "Not included: leases"), Wrong device (no expected_load in any rulebook), Two-person approval (no second_person_approval in any rulebook), Multi-step automation (every rule runs one command), Time windows (no time_window limit).
+
+SUBMISSION PARTS
+   1. Audit log: collected from the station by MDP. Never edit it; station/trails/ holds our read copies only.
+   2. Claims list: submission/claims-draft.csv, Core 2 only so far, 2 rows need quoting.
+   3. Setup: rulebooks/ and rules/ exist; light approval and display rulebooks need to be the versions actually loaded.
+   4. Scenario: submission/scenario-draft.txt (Factory floor draft).

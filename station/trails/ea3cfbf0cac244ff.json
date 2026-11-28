@@ -1,0 +1,63 @@
+{
+ "correlation_id": "ea3cfbf0cac244ff",
+ "found": 3,
+ "rule_ids": [],
+ "triggering_events": [],
+ "policy_checks": [
+  {
+   "ts": 1795871530.1781054,
+   "event": "actuation.denied",
+   "invocation": "team2_uno.usb_serial.set_color:0,1,0",
+   "reason": "rate_violation",
+   "outcome": "permit",
+   "risk": "medium",
+   "contract_version": "0.3"
+  }
+ ],
+ "records": [
+  {
+   "actor": "team2",
+   "capability": "set_color",
+   "correlation_id": "ea3cfbf0cac244ff",
+   "device_id": "team2_uno",
+   "event": "lock.acquired",
+   "hash": "f5308657b053543901fea4a8d23ff10d54c59f36231266692667d72340faaf68",
+   "iso": "2026-11-28T13:12:10",
+   "owner": "direct:1aabeeb523a4",
+   "prev": "5ae6a8c09c2f66709ed076ec48963b7df8cc6b50edb7daa3ff304f0dccf38373",
+   "ts": 1795871530.1771145
+  },
+  {
+   "actor": "team2",
+   "adapter": "usb_serial",
+   "contract_version": "0.3",
+   "correlation_id": "ea3cfbf0cac244ff",
+   "detail": "961ms since last set_color, minimum 1000ms",
+   "device_id": "team2_uno",
+   "event": "actuation.denied",
+   "hash": "0dee9262e2a3421271275f4cc1ceb9e190d54bc2aa1ff849a6ccaeddba6e12ec",
+   "interface": "set_color",
+   "invocation": "team2_uno.usb_serial.set_color:0,1,0",
+   "iso": "2026-11-28T13:12:10",
+   "issuer": "nearhuman-dev",
+   "kind": "action",
+   "outcome": "permit",
+   "prev": "f5308657b053543901fea4a8d23ff10d54c59f36231266692667d72340faaf68",
+   "reason": "rate_violation",
+   "risk": "medium",
+   "ts": 1795871530.1781054
+  },
+  {
+   "actor": "team2",
+   "capability": "set_color",
+   "correlation_id": "ea3cfbf0cac244ff",
+   "device_id": "team2_uno",
+   "event": "lock.released",
+   "hash": "eb2ba49de0e3f6ba071dfd8e72b6c8687a3aad06cf008674df093b1391afbb3e",
+   "iso": "2026-11-28T13:12:10",
+   "owner": "direct:1aabeeb523a4",
+   "prev": "0dee9262e2a3421271275f4cc1ceb9e190d54bc2aa1ff849a6ccaeddba6e12ec",
+   "ts": 1795871530.1783595
+  }
+ ]
+}

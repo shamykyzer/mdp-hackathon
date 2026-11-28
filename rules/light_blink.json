@@ -1,0 +1,16 @@
+{
+  "description": "team2_light alternates blue and green while running, off when stopped",
+  "enabled": true,
+  "when": {"input": {"patterns": ["keyword:blink"]}},
+  "stop_when": {"input": {"patterns": ["keyword:stop"]}},
+  "execution": {
+    "mode": "loop",
+    "on_start": [
+      {"invoke": "team2_light.ble.set_indicator_color:0,0,100"},
+      {"wait": 1000},
+      {"invoke": "team2_light.ble.set_indicator_color:0,100,0"},
+      {"wait": 1000}
+    ],
+    "on_stop": [{"invoke": "team2_light.ble.set_indicator_off"}]
+  }
+}

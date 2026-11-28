@@ -1,0 +1,9 @@
+Scenario: a factory floor
+
+Our setting is a factory cell where a machine and people share the same space. An AI runs the cell's devices only through MDP, which checks every request against our rules and logs each decision. Our question: what should happen when a person steps where a machine is working?
+
+An Arduino UNO at the machine has a distance sensor. As a person comes closer, its light goes from green (50 cm or more) to yellow (20 to 49 cm) to red (under 20 cm), its digit shows the distance in tens of centimetres, and its beeper speeds up like a parking sensor, to a continuous tone under 10 cm. Station rules set these from each reading, not the AI. [NOT YET PROVEN] The UNO also drives the machine's actuator, a servo that may never pass 120 degrees. A warning beacon is never brighter than 30%. A restart light, which tells the crew the machine is cleared to run, is capped at 50%. Over Wi-Fi we have a work light, never brighter than 80% and changed at most every 2 seconds, and an extractor fan, never above 60% and changed at most every 3 seconds.
+
+What could go wrong: the AI drives the actuator too far, sounds warnings so often that people stop listening, or restarts the machine while someone stands at it.
+
+How we prevent it: MDP refuses any servo angle above 120 degrees, any beep longer than 1 second or within 2 seconds of the last, and colour changes faster than once a second, and nothing reaches the device. The beacon is interlocked to the sensor: it turns red only while someone is closer than 50 cm, and goes off when they leave or the sensor gets no echo. [NOT YET PROVEN] Turning on the restart light waits for a person to approve it with a passkey. [NOT YET PROVEN] The work light and fan limits are in their rulebooks but not yet in our log. [NOT YET PROVEN] A continuous tone drops to a slower beep by itself after 10 seconds without a new command. [NOT YET PROVEN]

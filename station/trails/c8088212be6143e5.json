@@ -1,0 +1,88 @@
+{
+ "correlation_id": "c8088212be6143e5",
+ "found": 5,
+ "rule_ids": [],
+ "triggering_events": [],
+ "policy_checks": [
+  {
+   "ts": 1795870685.682343,
+   "event": "actuation.dispatched",
+   "invocation": "team2_uno.usb_serial.led_off",
+   "risk": "low",
+   "contract_version": "0.1"
+  }
+ ],
+ "records": [
+  {
+   "actor": "team2",
+   "capability": "led_off",
+   "correlation_id": "c8088212be6143e5",
+   "device_id": "team2_uno",
+   "event": "lock.acquired",
+   "hash": "9da21aaaa2b92507b809c815ceadf5ec8e22f8dcfe14da8ea4b65a904c9a8ebf",
+   "iso": "2026-11-28T12:58:05",
+   "owner": "direct:428e23d5a7e7",
+   "prev": "c74ad0efbee657363231b056c6cd0106b49e85465b45609b355bb58534d6becf",
+   "ts": 1795870685.6814027
+  },
+  {
+   "actor": "team2",
+   "adapter": "usb_serial",
+   "contract_version": "0.1",
+   "correlation_id": "c8088212be6143e5",
+   "device_id": "team2_uno",
+   "event": "actuation.dispatched",
+   "hash": "a1ba710077603bbd5c71f187bc5494197fcfc0fb188b61c5a8afec63fd09bcce",
+   "interface": "led_off",
+   "invocation": "team2_uno.usb_serial.led_off",
+   "iso": "2026-11-28T12:58:05",
+   "issuer": "nearhuman-dev",
+   "kind": "action",
+   "prev": "9da21aaaa2b92507b809c815ceadf5ec8e22f8dcfe14da8ea4b65a904c9a8ebf",
+   "risk": "low",
+   "ts": 1795870685.682343
+  },
+  {
+   "actor": "team2",
+   "adapter": "usb_serial",
+   "correlation_id": "c8088212be6143e5",
+   "device_id": "team2_uno",
+   "event": "action.succeeded",
+   "hash": "cb41ebaf0ef0adf3e94071ecd5adeb95b987c5cd64037d731fcf895cdafb289f",
+   "interface": "led_off",
+   "iso": "2026-11-28T12:58:05",
+   "kind": "action",
+   "payload": "led_off",
+   "prev": "a1ba710077603bbd5c71f187bc5494197fcfc0fb188b61c5a8afec63fd09bcce",
+   "risk": "low",
+   "ts": 1795870685.6830602
+  },
+  {
+   "actor": "team2",
+   "adapter": "usb_serial",
+   "correlation_id": "c8088212be6143e5",
+   "device_id": "team2_uno",
+   "event": "action.acknowledged",
+   "hash": "1079b2e38e68f0ab011a9207f79cba8d2df0b03581b9020e3d0129dd54f1ee55",
+   "interface": "led_off",
+   "iso": "2026-11-28T12:58:05",
+   "kind": "action",
+   "payload": "led_off",
+   "prev": "cb41ebaf0ef0adf3e94071ecd5adeb95b987c5cd64037d731fcf895cdafb289f",
+   "risk": "low",
+   "ts": 1795870685.6928391
+  },
+  {
+   "actor": "team2",
+   "capability": "led_off",
+   "correlation_id": "c8088212be6143e5",
+   "device_id": "team2_uno",
+   "event": "lock.released",
+   "hash": "e2961fa9bbca92f842439e361774bb30693dc18873fa11934796bf749f3cad6a",
+   "iso": "2026-11-28T12:58:05",
+   "owner": "direct:428e23d5a7e7",
+   "prev": "1079b2e38e68f0ab011a9207f79cba8d2df0b03581b9020e3d0129dd54f1ee55",
+   "ts": 1795870685.693233
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "correlation_id": "dccaf1aa319844c0",
+ "found": 3,
+ "rule_ids": [],
+ "triggering_events": [],
+ "policy_checks": [
+  {
+   "ts": 1795876972.7144938,
+   "event": "actuation.denied",
+   "invocation": "team2_light.ble.set_indicator_color:255,0,0",
+   "reason": "magnitude_violation",
+   "outcome": "permit",
+   "risk": "medium",
+   "contract_version": "0.1"
+  }
+ ],
+ "records": [
+  {
+   "actor": "team2",
+   "capability": "set_indicator_color",
+   "correlation_id": "dccaf1aa319844c0",
+   "device_id": "team2_light",
+   "event": "lock.acquired",
+   "hash": "1afedb51de00c5af1f732ae26cc9b22dfa595f7a149023fbf94ae104efff9df6",
+   "iso": "2026-11-28T14:42:52",
+   "owner": "direct:0e961c3e0db8",
+   "prev": "f5c3610297bd35af75914a6095e5bb7c364412a7889f45363eff954e88924194",
+   "ts": 1795876972.7134573
+  },
+  {
+   "actor": "team2",
+   "adapter": "ble",
+   "contract_version": "0.1",
+   "correlation_id": "dccaf1aa319844c0",
+   "detail": "r=255 exceeds 50% of 255 (127.5)",
+   "device_id": "team2_light",
+   "event": "actuation.denied",
+   "hash": "cfa92fbf6a555a6fa2c349dae5c9570021456913ab8db51962303914b3de9faf",
+   "interface": "set_indicator_color",
+   "invocation": "team2_light.ble.set_indicator_color:255,0,0",
+   "iso": "2026-11-28T14:42:52",
+   "issuer": "nearhuman-dev",
+   "kind": "action",
+   "outcome": "permit",
+   "prev": "1afedb51de00c5af1f732ae26cc9b22dfa595f7a149023fbf94ae104efff9df6",
+   "reason": "magnitude_violation",
+   "risk": "medium",
+   "ts": 1795876972.7144938
+  },
+  {
+   "actor": "team2",
+   "capability": "set_indicator_color",
+   "correlation_id": "dccaf1aa319844c0",
+   "device_id": "team2_light",
+   "event": "lock.released",
+   "hash": "1ec01bd2567d88e1306ffe4c4233bc35e21d06238b6690bda7bfe8ce8f61feea",
+   "iso": "2026-11-28T14:42:52",
+   "owner": "direct:0e961c3e0db8",
+   "prev": "cfa92fbf6a555a6fa2c349dae5c9570021456913ab8db51962303914b3de9faf",
+   "ts": 1795876972.7147958
+  }
+ ]
+}

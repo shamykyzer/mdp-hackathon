@@ -12,7 +12,11 @@ sys.path.insert(0, __file__.rsplit('/', 1)[0])
 import mdp
 
 DEV, P = "team2_uno", "team2_uno.usb_serial."
-secs = float(sys.argv[1]) if len(sys.argv) > 1 else 120
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+secs = float(args[0]) if args else 120
+USE_LIGHT = "--light" in sys.argv
+LIGHT = "team2_light.ble."
+LIGHT_RGB = {"1,0,0": "100,0,0", "1,1,0": "100,60,0", "0,1,0": "0,100,0"}  # inside the light's 50% cap (127)
 log = open(time.strftime("station/live-parking-%Y%m%dT%H%M%S.jsonl"), "a")
 
 def call(tool, args):
@@ -36,7 +40,7 @@ caps = json.dumps(c)
 if '"alert"' not in caps:
     sys.exit("team2_uno contract has no alert capability yet: ask the desk to sign the v0.3 rulebook")
 
-state = {"alert": None, "set_color": None, "show_digit": None}
+state = {"alert": None, "set_color": None, "show_digit": None, "light": None}
 end = time.time() + secs
 print(f"running {secs:.0f} s through MDP (full parking sensor)")
 while time.time() < end:
@@ -48,8 +52,14 @@ while time.time() < end:
         if p is None:
             if any(v is not None for v in state.values()):
                 s = call("invoke_direct", {"invocation": P + "led_off"}); out.append(f"led_off {s.get('status')}")
+                if USE_LIGHT:
+                    s = call("invoke_direct", {"invocation": LIGHT + "set_indicator_off"}); out.append(f"light off {s.get('status')}")
                 state = dict.fromkeys(state)
         else:
+            if USE_LIGHT and state["light"] != p[1]:
+                s = call("invoke_direct", {"invocation": LIGHT + "set_indicator_color:" + LIGHT_RGB[p[1]]})
+                out.append(f"light {LIGHT_RGB[p[1]]} {s.get('status')}{' ' + s['error'] if s.get('error') else ''}")
+                if s.get("status") == "sent": state["light"] = p[1]
             for cmd, val in zip(("alert", "set_color", "show_digit"), p):
                 if state[cmd] != val:
                     s = call("invoke_direct", {"invocation": P + f"{cmd}:{val}"})
@@ -58,4 +68,5 @@ while time.time() < end:
         if out: print(f"  {int(d):4} cm  " + ", ".join(out))
     time.sleep(max(0, 1 - (time.time() - t0)))
 s = call("invoke_direct", {"invocation": P + "led_off"})
+if USE_LIGHT: call("invoke_direct", {"invocation": LIGHT + "set_indicator_off"})
 print("finished with led_off ->", s.get("status"))
