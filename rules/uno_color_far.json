@@ -1,0 +1,30 @@
+{
+  "description": "team2_uno green while distance_cm is 50 or more",
+  "enabled": true,
+  "when": {
+    "telemetry": {
+      "device_id": "team2_uno",
+      "name": "distance_cm",
+      "op": ">=",
+      "value": 50
+    }
+  },
+  "stop_when": {
+    "telemetry": {
+      "device_id": "team2_uno",
+      "name": "distance_cm",
+      "op": "<",
+      "value": 50
+    }
+  },
+  "execution": {
+    "mode": "once",
+    "on_conflict": "queue",
+    "on_start": [
+      {
+        "invoke": "team2_uno.usb_serial.set_color:0,1,0"
+      }
+    ],
+    "on_stop": []
+  }
+}

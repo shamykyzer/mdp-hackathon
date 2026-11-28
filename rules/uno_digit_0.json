@@ -1,0 +1,56 @@
+{
+  "description": "team2_uno shows 0 while distance_cm is above 0 and below 10 (0 means no echo)",
+  "enabled": true,
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": ">",
+          "value": 0
+        }
+      },
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": "<",
+          "value": 10
+        }
+      }
+    ]
+  },
+  "stop_when": {
+    "op": "any",
+    "items": [
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": "<=",
+          "value": 0
+        }
+      },
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": ">=",
+          "value": 10
+        }
+      }
+    ]
+  },
+  "execution": {
+    "mode": "once",
+    "on_conflict": "queue",
+    "on_start": [
+      {
+        "invoke": "team2_uno.usb_serial.show_digit:0"
+      }
+    ],
+    "on_stop": []
+  }
+}

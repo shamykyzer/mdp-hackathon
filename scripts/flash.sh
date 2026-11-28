@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Regenerate, compile and upload one MDP starter sketch to one board.
-# Usage: scripts/flash.sh <lamp|fan|light|alarm|uno> <port>
-#        scripts/flash.sh <lamp|fan|light|alarm|uno> --compile-only
+# Usage: scripts/flash.sh <lamp|fan|light|alarm|uno|uno_display> <port>
+#        scripts/flash.sh <lamp|fan|light|alarm|uno|uno_display> --compile-only
 # e.g.   scripts/flash.sh light /dev/ttyUSB0
 # Needs no root. If the port is not writable, you need the dialout group.
 # Build output goes under $BUILD_ROOT (default /data/tmp/mdp-build), not the repo.
 # For lamp and fan, the board address is written to firmware/addresses/<target>.txt.
 set -euo pipefail
 
-targets="lamp|fan|light|alarm|uno"
+targets="lamp|fan|light|alarm|uno|uno_display"
 usage() {
   echo "usage: $0 <$targets> <port>" >&2
   echo "       $0 <$targets> --compile-only" >&2
@@ -28,6 +28,7 @@ case "$target" in
   lamp|fan)    sketch=mdp_starter_wifi; fqbn=esp32:esp32:esp32s3 ;;
   light|alarm) sketch=mdp_starter_ble;  fqbn=esp32:esp32:esp32s3 ;;
   uno)         sketch=mdp_starter_uno;  fqbn=arduino:avr:uno ;;
+  uno_display) sketch=team2_uno_display; fqbn=arduino:avr:uno ;;
   *) usage ;;
 esac
 
@@ -70,7 +71,7 @@ fi
 echo "== uploading to $port"
 if ! "$cli" upload --fqbn "$fqbn" -p "$port" --input-dir "$build_dir" "$src"; then
   echo "flash: upload to $port failed." >&2
-  if [[ "$target" != uno ]]; then
+  if [[ "$target" != uno && "$target" != uno_display ]]; then
     echo "hint: if it sticks on \"Connecting...\", hold BOOT, tap RST, release BOOT, then run this again." >&2
     echo "hint: use the USB-C port labelled UART." >&2
   else

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Validate a rule JSON against the station's get_rule_schema (stdlib only).
 
-Usage: validate_rule.py rules/interlock.json [station/rule-schema.json]
+Usage: validate_rule.py [--rulebook <csv>] rules/interlock.json [station/rule-schema.json]
 
 The station schema is descriptive (a grammar with example shapes), not JSON
 Schema, so this checks the rule against the keys and forms it lists. It also
 checks every invoke against rulebooks/<device>-rulebook.csv: the capability
 exists, the adapter is a listed one, and magnitude/range limits hold.
+--rulebook <csv> checks invokes for that CSV's device_id against it instead
+(for a variant such as rulebooks/team2_uno-rulebook-display.csv); it may be
+given more than once.
 """
 
 import csv
@@ -21,7 +24,8 @@ INVOKE_RE = re.compile(r"^([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)(?::(
 
 
 class V:
-    def __init__(self, schema):
+    def __init__(self, schema, rulebooks=None):
+        self.rulebooks = rulebooks or {}
         self.errors = []
         self.notes = []
         self.schema = schema
@@ -124,7 +128,7 @@ class V:
         dev, adapter, iface, args = m.groups()
         if adapter not in {"usb_serial", "ble", "wifi", "mqtt"}:
             self.err(path, f"adapter {adapter!r} is not one list_adapters returned")
-        rb = os.path.join(ROOT, "rulebooks", f"{dev}-rulebook.csv")
+        rb = self.rulebooks.get(dev) or os.path.join(ROOT, "rulebooks", f"{dev}-rulebook.csv")
         if not os.path.exists(rb):
             return self.notes.append(f"{path}: no local rulebook for {dev}, capability not checked")
         with open(rb, newline="") as f:
@@ -146,8 +150,13 @@ class V:
                 else:
                     self.notes.append(f"{path}: {text} within {c['max_pct']}% cap (max {cap:g})")
             elif c["type"] == "range" and values:
-                if any(not (c["min"] <= v <= c["max"]) for v in values):
-                    self.err(path, f"value outside range {c['min']}..{c['max']}")
+                # A named param limits only that param's value; "*" limits all.
+                names = [p.get("name") for p in caps[iface].get("params", [])]
+                checked = values
+                if c.get("param") in names and len(values) == len(names):
+                    checked = [values[names.index(c["param"])]]
+                if any(not (c["min"] <= v <= c["max"]) for v in checked):
+                    self.err(path, f"{c.get('param')} outside range {c['min']}..{c['max']}")
         if caps[iface].get("safe_state"):
             self.notes.append(f"{path}: {iface} is the safe state of {dev}")
 
@@ -185,6 +194,15 @@ class V:
 
 
 def main(argv):
+    rulebooks = {}
+    argv = list(argv)
+    while argv and argv[0] == "--rulebook":
+        if len(argv) < 2:
+            print(__doc__, file=sys.stderr)
+            return 2
+        with open(argv[1], newline="") as f:
+            rulebooks[next(csv.DictReader(f))["device_id"]] = argv[1]
+        argv = argv[2:]
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
@@ -194,7 +212,7 @@ def main(argv):
     schema = schema.get("structuredContent", schema)
     with open(argv[0]) as f:
         rule = json.load(f)
-    v = V(schema)
+    v = V(schema, rulebooks)
     v.rule(rule)
     for n in v.notes:
         print("note:", n)

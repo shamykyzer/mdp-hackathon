@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate team-specific sketches from firmware/templates/ and config.env.
 
-Usage: gen_firmware.py <lamp|fan|light|alarm|uno|all> [more targets ...]
+Usage: gen_firmware.py <lamp|fan|light|alarm|uno|uno_display|all> [more targets ...]
 
 Reads config.env (shell-style KEY=value, optional single or double quotes)
 for TEAM, LED_PIN, WIFI_SSID, WIFI_PASSWORD and writes
@@ -12,6 +12,9 @@ to change are touched:
                 LED_PIN  (Wi-Fi sketch)
   light, alarm: DEVICE_ID (team<TEAM>_<target>), LED_PIN  (Bluetooth sketch)
   uno:          DEVICE_ID (team<TEAM>_uno)  (UNO sketch)
+  uno_display:  DEVICE_ID (team<TEAM>_uno)  (the team's own sketch,
+                firmware/team2_uno_display/, pins already set in it; the
+                same device as uno, so flash one or the other)
 LED_PIN_<TARGET> (e.g. LED_PIN_FAN=48) overrides LED_PIN for one board,
 since boards may be v1.0 (48) or v1.1 (38).
 Each target line must match exactly once in the template, or this exits
@@ -33,6 +36,11 @@ TARGETS = {
     "light": ("ble", "mdp_starter_ble"),
     "alarm": ("ble", "mdp_starter_ble"),
     "uno": ("uno", "mdp_starter_uno"),
+    "uno_display": ("uno_display", "team2_uno_display"),
+}
+# Team-built sketches live outside templates/: target -> source directory.
+SOURCES = {
+    "uno_display": ROOT / "firmware" / "team2_uno_display",
 }
 
 ID_RE = re.compile(r"^[A-Za-z0-9_]+$")  # guide: letters, digits and _ only
@@ -101,13 +109,15 @@ def led_pin(env: dict[str, str], target: str) -> str:
 def generate(target: str, env: dict[str, str]) -> Path:
     kind, sketch = TARGETS[target]
     where = f"{target} ({sketch})"
-    src = TEMPLATES / sketch / f"{sketch}.ino"
+    src = SOURCES.get(target, TEMPLATES / sketch) / f"{sketch}.ino"
     if not src.is_file():
         die(f"template {src} not found (run scripts/extract_templates.py)")
     text = src.read_text(encoding="utf-8")
 
     team = need(env, "TEAM")
-    device_id = f"team{team}_{target}"
+    # uno_display is a different sketch for the same UNO, so it keeps
+    # the uno device id (and the team<TEAM>_uno rulebook).
+    device_id = f"team{team}_{'uno' if kind == 'uno_display' else target}"
     if not ID_RE.match(device_id):
         die(f"DEVICE_ID {device_id!r} must be letters, digits and _ only")
 
@@ -128,6 +138,12 @@ def generate(target: str, env: dict[str, str]) -> Path:
             text = replace_once(
                 text, rf"^const int {name}_PIN = [0-9A]+;$",
                 f"const int {name}_PIN = {pin};", f"{name}_PIN", where)
+    elif kind == "uno_display":
+        # Pins are fixed in the team's sketch; only DEVICE_ID is set here.
+        text = replace_once(
+            text, r'^static const char DEVICE_ID\[\] = "[^"\n]*";$',
+            f'static const char DEVICE_ID[] = "{device_id}";', "DEVICE_ID",
+            where)
     else:
         text = replace_once(
             text, r'^static const char\* DEVICE_ID = "[^"\n]*";$',

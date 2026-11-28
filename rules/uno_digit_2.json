@@ -1,0 +1,56 @@
+{
+  "description": "team2_uno shows 2 while distance_cm is 20 to 29",
+  "enabled": true,
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": ">=",
+          "value": 20
+        }
+      },
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": "<",
+          "value": 30
+        }
+      }
+    ]
+  },
+  "stop_when": {
+    "op": "any",
+    "items": [
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": "<",
+          "value": 20
+        }
+      },
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": ">=",
+          "value": 30
+        }
+      }
+    ]
+  },
+  "execution": {
+    "mode": "once",
+    "on_conflict": "queue",
+    "on_start": [
+      {
+        "invoke": "team2_uno.usb_serial.show_digit:2"
+      }
+    ],
+    "on_stop": []
+  }
+}

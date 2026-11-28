@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Generate MDP rulebook CSVs for this team from the organisers' guide examples.
 
-Reads TEAM from config.env (shell-style KEY=value) and writes six files into
+Reads TEAM from config.env (shell-style KEY=value) and writes seven files into
 rulebooks/: lamp (Path A), light (Path B), uno (Arduino UNO starter), a
-light variant with human approval (core requirement 3), fan and alarm.
+light variant with human approval (core requirement 3), fan, alarm, and a
+uno display variant for the team's own UNO sketch (firmware/team2_uno_display).
 
 The lamp, light, uno and approval values are copied from docs/mdp-team-guide.md.
-The fan (60% cap, 3000 ms rate) and alarm (30% cap) limits are the team's own
-choices, using the guide's limit types.
+The fan (60% cap, 3000 ms rate) and alarm (30% cap) limits, and the uno
+display variant's colour and digit limits, are the team's own choices, using
+the guide's limit types.
 """
 import csv
 import json
@@ -188,6 +190,49 @@ def uno(team):
     }
 
 
+def uno_display(team):
+    # The team's own UNO sketch: the starter row plus an RGB colour and a
+    # 7-segment digit. led_off stays the one safe state; in this sketch it
+    # turns off the RGB LED, the display and the buzzer.
+    rb = uno(team)
+    rb["model"] = f"team{team}_uno_display"
+    rb["version"] = "0.2"
+    rb["capabilities"] = rb["capabilities"][:-1] + [
+        {"name": "set_color", "kind": "action",
+         "description": "RGB LED colour, r,g,b each 0 or 1",
+         "usage": "invoke set_color:{r},{g},{b}", "risk": "medium",
+         "params": [{"name": "r", "type": "int"}, {"name": "g", "type": "int"},
+                    {"name": "b", "type": "int"}],
+         "safe_state_command": "led_off"},
+        {"name": "show_digit", "kind": "action",
+         "description": "Show one digit, 0-9, on the 7-segment display",
+         "usage": "invoke show_digit:{digit}", "risk": "low",
+         "params": [{"name": "digit", "type": "int"}],
+         "safe_state_command": "led_off"},
+        {"name": "display_off", "kind": "action",
+         "description": "7-segment display off",
+         "usage": "invoke display_off", "risk": "low", "params": []},
+    ] + rb["capabilities"][-1:]  # distance_cm telemetry stays last
+    rb["capabilities"][1] = dict(
+        rb["capabilities"][1],
+        description="Safe state: RGB LED, display and buzzer off")
+    rb["policies"] = rb["policies"] + [
+        {"key": "colour",
+         "value": "Colour shows distance, set only by station rules: red under "
+                  "20 cm, yellow 20 to 49 cm, green 50 cm or more; all off "
+                  "means no echo. The digit is the distance in tens of cm."},
+    ]
+    rb["constraints"] = rb["constraints"] + [
+        {"capability": "set_color", "param": p, "type": "range", "min": 0, "max": 1}
+        for p in ("r", "g", "b")
+    ] + [
+        {"capability": "show_digit", "param": "digit", "type": "range",
+         "min": 0, "max": 9},
+        {"capability": "set_color", "type": "rate", "min_interval_ms": 1000},
+    ]
+    return rb
+
+
 def to_row(rb):
     return [
         rb["device_id"], rb["device_name"], rb["model"], rb["manufacturer"],
@@ -214,6 +259,8 @@ def build_all(team):
             light(team, outcome="human_confirmation", version="0.2"),
         f"team{team}_fan-rulebook.csv": fan(team),
         f"team{team}_alarm-rulebook.csv": alarm(team),
+        # The team's own UNO sketch (firmware/team2_uno_display).
+        f"team{team}_uno-rulebook-display.csv": uno_display(team),
     }
 
 
