@@ -249,6 +249,24 @@ def uno_display(team):
     return rb
 
 
+def uno_approval(team):
+    # Core requirement 3 on the UNO: moving the machine actuator (the servo)
+    # waits for one enrolled person to approve it with a passkey. Everything
+    # else is the v0.3 display rulebook unchanged.
+    rb = uno_display(team)
+    rb["version"] = "0.4"
+    rb["capabilities"] = [
+        dict(c, outcome="human_confirmation") if c["name"] == "servo_set" else c
+        for c in rb["capabilities"]
+    ]
+    rb["policies"] = rb["policies"] + [
+        {"key": "approval",
+         "value": "Moving the machine actuator (servo_set) always waits for a "
+                  "person to approve it with a passkey, never on the AI's word."},
+    ]
+    return rb
+
+
 def to_row(rb):
     return [
         rb["device_id"], rb["device_name"], rb["model"], rb["manufacturer"],
@@ -277,6 +295,8 @@ def build_all(team):
         f"team{team}_alarm-rulebook.csv": alarm(team),
         # The team's own UNO sketch (firmware/team2_uno_display).
         f"team{team}_uno-rulebook-display.csv": uno_display(team),
+        # Core requirement 3 on the UNO: servo_set waits for a passkey.
+        f"team{team}_uno-rulebook-approval.csv": uno_approval(team),
     }
 
 

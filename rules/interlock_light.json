@@ -1,0 +1,18 @@
+{
+  "description": "Interlock: team2_light shows red only while team2_uno reports someone closer than 50 cm (distance_cm above 0 and below 50; 0 means no echo); off when they leave",
+  "enabled": true,
+  "when": {"op": "all", "items": [
+    {"telemetry": {"device_id": "team2_uno", "name": "distance_cm", "op": ">", "value": 0}},
+    {"telemetry": {"device_id": "team2_uno", "name": "distance_cm", "op": "<", "value": 50}}
+  ]},
+  "stop_when": {"op": "any", "items": [
+    {"telemetry": {"device_id": "team2_uno", "name": "distance_cm", "op": "<=", "value": 0}},
+    {"telemetry": {"device_id": "team2_uno", "name": "distance_cm", "op": ">=", "value": 50}}
+  ]},
+  "execution": {
+    "mode": "once",
+    "on_conflict": "skip",
+    "on_start": [{"invoke": "team2_light.ble.set_indicator_color:100,0,0"}],
+    "on_stop": [{"invoke": "team2_light.ble.set_indicator_off"}]
+  }
+}
