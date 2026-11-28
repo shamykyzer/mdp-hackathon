@@ -117,6 +117,17 @@ def generate(target: str, env: dict[str, str]) -> Path:
             text, r'^static const char DEVICE_ID\[\] = "[^"\n]*";$',
             f'static const char DEVICE_ID[] = "{device_id}";', "DEVICE_ID",
             where)
+        # The UNO sketch's CHANGE THESE block says the pins may be changed
+        # to match the wiring. UNO_<NAME>_PIN in config.env overrides one.
+        for name in ("LED", "BUZZER", "SERVO", "BUTTON", "TRIG", "ECHO"):
+            pin = env.get(f"UNO_{name}_PIN")
+            if pin is None:
+                continue
+            if not re.fullmatch(r"[0-9]+|A[0-5]", pin):
+                die(f"UNO_{name}_PIN must be a pin number or A0 to A5")
+            text = replace_once(
+                text, rf"^const int {name}_PIN = [0-9A]+;$",
+                f"const int {name}_PIN = {pin};", f"{name}_PIN", where)
     else:
         text = replace_once(
             text, r'^static const char\* DEVICE_ID = "[^"\n]*";$',

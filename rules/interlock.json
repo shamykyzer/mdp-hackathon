@@ -1,18 +1,18 @@
 {
-  "description": "Interlock: team101_alarm red only while team101_uno reports distance_cm above 0 and below 50 (0 means no echo); off when the rule stops",
+  "description": "Interlock: team2_alarm red only while team2_uno reports distance_cm above 0 and below 50 (0 means no echo); off when the rule stops",
   "enabled": true,
   "when": {"op": "all", "items": [
-    {"telemetry": {"device_id": "team101_uno", "name": "distance_cm", "op": ">", "value": 0}},
-    {"telemetry": {"device_id": "team101_uno", "name": "distance_cm", "op": "<", "value": 50}}
+    {"telemetry": {"device_id": "team2_uno", "name": "distance_cm", "op": ">", "value": 0}},
+    {"telemetry": {"device_id": "team2_uno", "name": "distance_cm", "op": "<", "value": 50}}
   ]},
   "stop_when": {"op": "any", "items": [
-    {"telemetry": {"device_id": "team101_uno", "name": "distance_cm", "op": "<=", "value": 0}},
-    {"telemetry": {"device_id": "team101_uno", "name": "distance_cm", "op": ">=", "value": 50}}
+    {"telemetry": {"device_id": "team2_uno", "name": "distance_cm", "op": "<=", "value": 0}},
+    {"telemetry": {"device_id": "team2_uno", "name": "distance_cm", "op": ">=", "value": 50}}
   ]},
   "execution": {
     "mode": "once",
     "on_conflict": "skip",
-    "on_start": [{"invoke": "team101_alarm.ble.set_indicator_color:70,0,0"}],
-    "on_stop": [{"invoke": "team101_alarm.ble.set_indicator_off"}]
+    "on_start": [{"invoke": "team2_alarm.ble.set_indicator_color:70,0,0"}],
+    "on_stop": [{"invoke": "team2_alarm.ble.set_indicator_off"}]
   }
 }
