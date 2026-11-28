@@ -8,7 +8,7 @@ uno display variant for the team's own UNO sketch (firmware/team2_uno_display).
 
 The lamp, light, uno and approval values are copied from docs/mdp-team-guide.md.
 The fan (60% cap, 3000 ms rate) and alarm (30% cap) limits, and the uno
-display variant's colour and digit limits, are the team's own choices, using
+display variant's colour, digit and alert limits, are the team's own choices, using
 the guide's limit types.
 """
 import csv
@@ -196,7 +196,7 @@ def uno_display(team):
     # turns off the RGB LED, the display and the buzzer.
     rb = uno(team)
     rb["model"] = f"team{team}_uno_display"
-    rb["version"] = "0.2"
+    rb["version"] = "0.3"
     rb["capabilities"] = rb["capabilities"][:-1] + [
         {"name": "set_color", "kind": "action",
          "description": "RGB LED colour, r,g,b each 0 or 1",
@@ -212,6 +212,11 @@ def uno_display(team):
         {"name": "display_off", "kind": "action",
          "description": "7-segment display off",
          "usage": "invoke display_off", "risk": "low", "params": []},
+        {"name": "alert", "kind": "action",
+         "description": "Parking-sensor beep level, 0-4 (0 silent, 4 continuous)",
+         "usage": "invoke alert:{level}", "risk": "medium",
+         "params": [{"name": "level", "type": "int"}],
+         "safe_state_command": "led_off"},
     ] + rb["capabilities"][-1:]  # distance_cm telemetry stays last
     rb["capabilities"][1] = dict(
         rb["capabilities"][1],
@@ -221,6 +226,14 @@ def uno_display(team):
          "value": "Colour shows distance, set only by station rules: red under "
                   "20 cm, yellow 20 to 49 cm, green 50 cm or more; all off "
                   "means no echo. The digit is the distance in tens of cm."},
+        {"key": "alert",
+         "value": "Beep level shows distance, set only by station rules, "
+                  "2000 Hz: 4 continuous under 10 cm, 3 a beep every 200 ms "
+                  "10 to 19 cm, 2 every 500 ms 20 to 34 cm, 1 every 1000 ms "
+                  "35 to 49 cm, 0 silent 50 cm or more. The board keeps the "
+                  "level until told otherwise; led_off sets 0. Safety cap: "
+                  "level 4 drops to 3 by itself after 10 s with no new alert "
+                  "command."},
     ]
     rb["constraints"] = rb["constraints"] + [
         {"capability": "set_color", "param": p, "type": "range", "min": 0, "max": 1}
@@ -229,6 +242,9 @@ def uno_display(team):
         {"capability": "show_digit", "param": "digit", "type": "range",
          "min": 0, "max": 9},
         {"capability": "set_color", "type": "rate", "min_interval_ms": 1000},
+        {"capability": "alert", "param": "level", "type": "range",
+         "min": 0, "max": 4},
+        {"capability": "alert", "type": "rate", "min_interval_ms": 500},
     ]
     return rb
 

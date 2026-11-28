@@ -1,0 +1,56 @@
+{
+  "description": "team2_uno alert level 3 (a beep every 200 ms) while distance_cm is 10 to 19",
+  "enabled": true,
+  "when": {
+    "op": "all",
+    "items": [
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": ">=",
+          "value": 10
+        }
+      },
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": "<",
+          "value": 20
+        }
+      }
+    ]
+  },
+  "stop_when": {
+    "op": "any",
+    "items": [
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": "<",
+          "value": 10
+        }
+      },
+      {
+        "telemetry": {
+          "device_id": "team2_uno",
+          "name": "distance_cm",
+          "op": ">=",
+          "value": 20
+        }
+      }
+    ]
+  },
+  "execution": {
+    "mode": "once",
+    "on_conflict": "queue",
+    "on_start": [
+      {
+        "invoke": "team2_uno.usb_serial.alert:3"
+      }
+    ],
+    "on_stop": []
+  }
+}

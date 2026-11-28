@@ -1,5 +1,5 @@
 {
-  "description": "team2_uno red and a 0.5 s warning beep while distance_cm is above 0 and below 20 (0 means no echo)",
+  "description": "team2_uno red while distance_cm is above 0 and below 20 (0 means no echo)",
   "enabled": true,
   "when": {
     "op": "all",
@@ -49,9 +49,6 @@
     "on_start": [
       {
         "invoke": "team2_uno.usb_serial.set_color:1,0,0"
-      },
-      {
-        "invoke": "team2_uno.usb_serial.buzzer_beep:500"
       }
     ],
     "on_stop": []

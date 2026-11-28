@@ -2,7 +2,8 @@
   Team 2 UNO display firmware: Arduino UNO over USB serial
   Team-built firmware (guide section 3, "Build your own board"), based on
   the MDP UNO starter (firmware/templates/mdp_starter_uno). It keeps every
-  starter command and adds an RGB LED colour and a 7-segment digit.
+  starter command and adds an RGB LED colour, a 7-segment digit and a
+  parking-sensor style beep level (alert).
 
   The board never picks a colour or a digit by itself. It only reports
   distance; the MDP station's rules decide what to show and send the
@@ -23,7 +24,8 @@
   ending in \n. What MDP sends, and what this board does:
     get_device_id      replies DEVICE_ID:<DEVICE_ID>
     led_on             red LED on (green and blue untouched)
-    led_off            the safe state: RGB LED off, display off, buzzer off
+    led_off            the safe state: RGB LED off, display off, buzzer off,
+                       alert level 0
     buzzer_beep:<ms>   beeps for that many milliseconds (capped at 5000 here;
                        the rulebook caps it lower)
     servo_set:<0-180>  moves the servo to that angle
@@ -31,6 +33,21 @@
     set_color:r,g,b    each of r, g, b is 0 or 1: drives red, green, blue
     show_digit:<0-9>   shows that digit on the 7-segment display
     display_off        all segments off
+    alert:<0-4>        sets the parking-sensor beep level (2000 Hz):
+                         0 silent
+                         1 a 60 ms beep every 1000 ms
+                         2 a 60 ms beep every 500 ms
+                         3 a 60 ms beep every 200 ms
+                         4 continuous tone
+                       The board keeps beeping in that rhythm until the
+                       next alert or led_off. The station's rules pick the
+                       level from distance; the board never does.
+                       Safety cap: if level 4 has run for more than 10 s
+                       with no new alert command, the board drops itself to
+                       level 3 (no message is sent). Any alert command,
+                       including alert:4 again, restarts the 10 s.
+                       buzzer_beep plays over a pattern: beats 1 to 3 wait
+                       until it ends, and level 4 resumes after it.
   After carrying out a command it replies "ACK: <the command>", exactly as
   received. An unknown or malformed command, or one with an out-of-range
   argument, gets no reply and changes nothing, so MDP records it as
@@ -69,6 +86,12 @@ const int SEGMENT_PINS[8] = {8, 9, 10, 11, 12, 13, A0, A1};
 const unsigned long BAUD = 38400;
 const unsigned long TELEMETRY_EVERY_MS = 1000;
 const unsigned long MAX_BEEP_MS = 5000;
+const unsigned int ALERT_HZ = 2000;
+const unsigned long ALERT_BEEP_MS = 60;
+// Beat period per alert level; 0 means no beats (silent, or continuous at 4).
+const unsigned long ALERT_PERIOD_MS[5] = {0, 1000, 500, 200, 0};
+const byte ALERT_MAX = 4;
+const unsigned long ALERT_LEVEL4_CAP_MS = 10000;  // level 4 drops to 3 after this
 
 // Bit i is segment i (A = bit 0 ... DP = bit 7).
 const byte DIGITS[10] = {
@@ -90,6 +113,12 @@ byte lineLen = 0;
 unsigned long seq = 0;
 unsigned long lastTelemetry = 0;
 int lastButton = HIGH;
+byte alertLevel = 0;
+unsigned long alertSince = 0;      // when the current level was set
+unsigned long lastAlertBeat = 0;   // when the last 60 ms beat started
+bool alertToneOn = false;          // level 4's continuous tone is playing
+unsigned long manualBeepStart = 0; // last buzzer_beep, so a pattern waits for it
+unsigned long manualBeepMs = 0;
 unsigned long lastButtonChange = 0;
 
 void setColor(bool r, bool g, bool b) {
@@ -104,9 +133,57 @@ void setSegments(byte bits) {
   }
 }
 
+bool manualBeepActive() {
+  return millis() - manualBeepStart < manualBeepMs;
+}
+
+// Sets the alert level and starts its pattern at once. Never blocks:
+// tone() runs on a hardware timer, and updateAlert() does the rhythm.
+void setAlert(byte level) {
+  noTone(BUZZER_PIN);
+  alertToneOn = false;
+  manualBeepMs = 0;
+  alertLevel = level;
+  alertSince = millis();
+  if (level == ALERT_MAX) {
+    tone(BUZZER_PIN, ALERT_HZ);  // continuous until changed
+    alertToneOn = true;
+  } else if (level > 0) {
+    tone(BUZZER_PIN, ALERT_HZ, ALERT_BEEP_MS);  // first beat now
+    lastAlertBeat = millis();
+  } else {
+    digitalWrite(BUZZER_PIN, LOW);
+  }
+}
+
+// Called every loop(): keeps the pattern going with millis(), no delay().
+void updateAlert() {
+  unsigned long now = millis();
+  if (alertLevel == ALERT_MAX) {
+    // Safety cap: a continuous tone may not run unattended for more than
+    // 10 s. With no new alert command in that time, drop to level 3.
+    if (now - alertSince > ALERT_LEVEL4_CAP_MS) {
+      setAlert(3);
+      return;
+    }
+    if (!alertToneOn && !manualBeepActive()) {
+      tone(BUZZER_PIN, ALERT_HZ);  // resume after a buzzer_beep
+      alertToneOn = true;
+    }
+    return;
+  }
+  unsigned long period = ALERT_PERIOD_MS[alertLevel];
+  if (period == 0 || manualBeepActive()) return;
+  if (now - lastAlertBeat >= period) {
+    lastAlertBeat = now;
+    tone(BUZZER_PIN, ALERT_HZ, ALERT_BEEP_MS);
+  }
+}
+
 void safeState() {
   setColor(false, false, false);
   setSegments(0);
+  setAlert(0);
   noTone(BUZZER_PIN);
   digitalWrite(BUZZER_PIN, LOW);
 }
@@ -158,6 +235,17 @@ bool colorArgs(const char *command, bool &r, bool &g, bool &b) {
   return true;
 }
 
+// alert:<n> with n a single digit 0-4; anything else is rejected.
+bool alertArg(const char *command, byte &level) {
+  static const char prefix[] = "alert:";
+  const size_t n = sizeof(prefix) - 1;
+  if (strncmp(command, prefix, n) != 0) return false;
+  const char *a = command + n;
+  if (strlen(a) != 1 || a[0] < '0' || a[0] > '0' + ALERT_MAX) return false;
+  level = (byte)(a[0] - '0');
+  return true;
+}
+
 // show_digit:<d> with d a single digit 0-9; anything else is rejected.
 bool digitArg(const char *command, byte &digit) {
   static const char prefix[] = "show_digit:";
@@ -173,6 +261,7 @@ void handle(const char *command) {
   long value;
   bool r, g, b;
   byte digit;
+  byte level;
   if (strcmp(command, "get_device_id") == 0) {
     Serial.print(F("DEVICE_ID:"));
     Serial.println(DEVICE_ID);
@@ -183,7 +272,10 @@ void handle(const char *command) {
   } else if (strcmp(command, "led_off") == 0) {
     safeState();
   } else if (argument(command, "buzzer_beep", value) && value >= 0) {
-    tone(BUZZER_PIN, 1000, (unsigned long)min(value, (long)MAX_BEEP_MS));
+    manualBeepMs = (unsigned long)min(value, (long)MAX_BEEP_MS);
+    manualBeepStart = millis();
+    alertToneOn = false;  // level 4 resumes in updateAlert() after the beep
+    tone(BUZZER_PIN, 1000, manualBeepMs);
   } else if (argument(command, "servo_set", value) && value >= 0 &&
              value <= 180) {
     servo.write((int)value);
@@ -195,6 +287,8 @@ void handle(const char *command) {
     setSegments(DIGITS[digit]);
   } else if (strcmp(command, "display_off") == 0) {
     setSegments(0);
+  } else if (alertArg(command, level)) {
+    setAlert(level);
   } else {
     return;  // unknown or malformed command: no ACK
   }
@@ -255,6 +349,8 @@ void loop() {
     lastButton = button;
     sendButtonEvent(button == LOW ? 1 : 0);  // pressed pulls the pin LOW
   }
+
+  updateAlert();
 
   if (millis() - lastTelemetry >= TELEMETRY_EVERY_MS) {
     lastTelemetry = millis();
