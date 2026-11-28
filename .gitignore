@@ -4,6 +4,7 @@ config.env
 .env
 # local notes stay local
 *.md
+!README.md
 # build output
 build/
 *.bin
