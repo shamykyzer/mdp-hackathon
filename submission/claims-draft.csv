@@ -6,3 +6,8 @@ Core 2 Safe limits,refusing,928cfda8929242a7,team2_uno buzzer_beep:500 repeated 
 Core 2 Safe limits,refusing,47fc408e7aaa48a1,team2_uno buzzer_beep:1500 refused range_violation ms=1500 above maximum 1000
 Core 2 Safe limits,working,41177befc6514de6,team2_uno led_on sent
 Core 2 Safe limits,working,c8088212be6143e5,team2_uno led_off (safe state) sent
+Core 2 Safe limits,working,253719fc55e74a47,team2_uno alert:2 sent (parking sensor run through MDP)
+Core 2 Safe limits,working,ee581dc461d14e5e,team2_uno set_color:1,1,0 sent (parking sensor run through MDP)
+Core 2 Safe limits,working,9ecb605df6a54456,team2_uno show_digit:2 sent (parking sensor run through MDP)
+Core 2 Safe limits,refusing,ea3cfbf0cac244ff,team2_uno set_color:0,1,0 refused rate_violation 961ms since last set_color, minimum 1000ms; nothing sent
+Core 2 Safe limits,working,298e97028c444349,team2_uno led_off sent (parking sensor run through MDP)
