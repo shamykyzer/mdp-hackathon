@@ -33,21 +33,25 @@
     set_color:r,g,b    each of r, g, b is 0 or 1: drives red, green, blue
     show_digit:<0-9>   shows that digit on the 7-segment display
     display_off        all segments off
-    alert:<0-4>        sets the parking-sensor beep level (2000 Hz):
+    alert:<0-4>        sets the parking-sensor beep level (beats at 2000 Hz):
                          0 silent
                          1 a 60 ms beep every 1000 ms
                          2 a 60 ms beep every 500 ms
                          3 a 60 ms beep every 200 ms
-                         4 continuous tone
+                         4 loops the "Never Gonna Give You Up" chorus riff
+                           ("never gonna give you up, never gonna let you
+                           down"), played note by note with millis(), no
+                           delay(); setting level 4 again starts it from
+                           the first note
                        The board keeps beeping in that rhythm until the
                        next alert or led_off. The station's rules pick the
                        level from distance; the board never does.
-                       Safety cap: if level 4 has run for more than 10 s
-                       with no new alert command, the board drops itself to
-                       level 3 (no message is sent). Any alert command,
+                       Safety cap: if level 4 (the melody) has run for more
+                       than 10 s with no new alert command, the board drops
+                       itself to level 3 (no message is sent). Any alert command,
                        including alert:4 again, restarts the 10 s.
                        buzzer_beep plays over a pattern: beats 1 to 3 wait
-                       until it ends, and level 4 resumes after it.
+                       until it ends, and level 4's melody resumes after it.
   After carrying out a command it replies "ACK: <the command>", exactly as
   received. An unknown or malformed command, or one with an out-of-range
   argument, gets no reply and changes nothing, so MDP records it as
@@ -88,10 +92,31 @@ const unsigned long TELEMETRY_EVERY_MS = 1000;
 const unsigned long MAX_BEEP_MS = 5000;
 const unsigned int ALERT_HZ = 2000;
 const unsigned long ALERT_BEEP_MS = 60;
-// Beat period per alert level; 0 means no beats (silent, or continuous at 4).
+// Beat period per alert level; 0 means no beats (silent, or the melody at 4).
 const unsigned long ALERT_PERIOD_MS[5] = {0, 1000, 500, 200, 0};
 const byte ALERT_MAX = 4;
 const unsigned long ALERT_LEVEL4_CAP_MS = 10000;  // level 4 drops to 3 after this
+
+// Level 4 melody: the "Never Gonna Give You Up" chorus riff, 114 bpm.
+// Hz per note (0 is a rest) and how long each step lasts in ms. Kept in
+// PROGMEM (flash) so it costs no RAM. Each note sounds for its step minus
+// MELODY_GAP_MS, so repeated notes stay separate.
+const uint16_t MELODY_HZ[] PROGMEM = {
+  440, 494, 587, 494,              // ne-ver gon-na
+  740, 740, 659,                   // give you up
+  440, 494, 587, 494,              // ne-ver gon-na
+  659, 659, 587, 554, 494,         // let you down
+  0,                               // rest before the loop
+};
+const uint16_t MELODY_MS[] PROGMEM = {
+  132, 132, 132, 132,
+  395, 395, 789,
+  132, 132, 132, 132,
+  395, 395, 395, 132, 395,
+  263,
+};
+const byte MELODY_LEN = sizeof(MELODY_HZ) / sizeof(MELODY_HZ[0]);
+const unsigned long MELODY_GAP_MS = 25;
 
 // Bit i is segment i (A = bit 0 ... DP = bit 7).
 const byte DIGITS[10] = {
@@ -116,7 +141,10 @@ int lastButton = HIGH;
 byte alertLevel = 0;
 unsigned long alertSince = 0;      // when the current level was set
 unsigned long lastAlertBeat = 0;   // when the last 60 ms beat started
-bool alertToneOn = false;          // level 4's continuous tone is playing
+bool alertToneOn = false;          // level 4's melody is playing (not paused)
+byte melodyIndex = 0;              // level 4: the note now playing
+unsigned long melodyNoteStart = 0; // when that note started
+unsigned long melodyNoteMs = 0;    // how long that note's step lasts
 unsigned long manualBeepStart = 0; // last buzzer_beep, so a pattern waits for it
 unsigned long manualBeepMs = 0;
 unsigned long lastButtonChange = 0;
@@ -137,17 +165,31 @@ bool manualBeepActive() {
   return millis() - manualBeepStart < manualBeepMs;
 }
 
+// Starts melody note melodyIndex now. Never blocks: tone() with a
+// duration stops itself on a hardware timer.
+void playMelodyNote() {
+  uint16_t hz = pgm_read_word(&MELODY_HZ[melodyIndex]);
+  melodyNoteMs = pgm_read_word(&MELODY_MS[melodyIndex]);
+  melodyNoteStart = millis();
+  if (hz > 0) {
+    tone(BUZZER_PIN, hz, melodyNoteMs - MELODY_GAP_MS);
+  } else {
+    noTone(BUZZER_PIN);
+  }
+  alertToneOn = true;
+}
+
 // Sets the alert level and starts its pattern at once. Never blocks:
 // tone() runs on a hardware timer, and updateAlert() does the rhythm.
 void setAlert(byte level) {
   noTone(BUZZER_PIN);
   alertToneOn = false;
   manualBeepMs = 0;
+  melodyIndex = 0;  // any level change restarts the melody at note 0
   alertLevel = level;
   alertSince = millis();
   if (level == ALERT_MAX) {
-    tone(BUZZER_PIN, ALERT_HZ);  // continuous until changed
-    alertToneOn = true;
+    playMelodyNote();  // first note now; updateAlert() steps the rest
   } else if (level > 0) {
     tone(BUZZER_PIN, ALERT_HZ, ALERT_BEEP_MS);  // first beat now
     lastAlertBeat = millis();
@@ -160,15 +202,18 @@ void setAlert(byte level) {
 void updateAlert() {
   unsigned long now = millis();
   if (alertLevel == ALERT_MAX) {
-    // Safety cap: a continuous tone may not run unattended for more than
-    // 10 s. With no new alert command in that time, drop to level 3.
+    // Safety cap: the melody may not run unattended for more than 10 s.
+    // With no new alert command in that time, drop to level 3.
     if (now - alertSince > ALERT_LEVEL4_CAP_MS) {
       setAlert(3);
       return;
     }
-    if (!alertToneOn && !manualBeepActive()) {
-      tone(BUZZER_PIN, ALERT_HZ);  // resume after a buzzer_beep
-      alertToneOn = true;
+    if (manualBeepActive()) return;  // a buzzer_beep has the buzzer
+    if (!alertToneOn) {
+      playMelodyNote();  // resume after a buzzer_beep, at the same note
+    } else if (now - melodyNoteStart >= melodyNoteMs) {
+      melodyIndex = (melodyIndex + 1) % MELODY_LEN;  // loop the melody
+      playMelodyNote();
     }
     return;
   }

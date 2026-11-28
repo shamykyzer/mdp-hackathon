@@ -16,7 +16,7 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 secs = float(args[0]) if args else 120
 USE_LIGHT = "--light" in sys.argv
 LIGHT = "team2_light.ble."
-LIGHT_RGB = {"1,0,0": "100,0,0", "1,1,0": "100,60,0", "0,1,0": "0,100,0"}  # inside the light's 50% cap (127)
+LIGHT_RGB = {"1,0,0": "100,0,0", "1,1,0": "100,100,0", "0,1,0": "0,100,0"}  # inside the light's 50% cap (127)
 log = open(time.strftime("station/live-parking-%Y%m%dT%H%M%S.jsonl"), "a")
 
 def call(tool, args):
