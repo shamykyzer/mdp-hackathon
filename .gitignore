@@ -1,0 +1,12 @@
+# secrets: Wi-Fi password and anything holding the station token
+config.env
+*.token
+.env
+# local notes stay local
+*.md
+# build output
+build/
+*.bin
+*.elf
+*.hex
+__pycache__/
