@@ -22,7 +22,7 @@ Every device has a safe state: `led_off` on the UNO (RGB LED, display and buzzer
 
 ### UNO parking sensor
 
-The UNO only reports `distance_cm` once a second. It never picks a colour, digit or beep level itself. The station side decides and sends the commands, so each one is checked and logged.
+The UNO only reports `distance_cm` once a second. It never picks a colour, digit or beep level itself. Today `scripts/live_mdp_parking.py` reads the distance through MDP and sends each command through MDP, so every one is checked against the rulebook and logged. The same bands are written as station rules in `rules/uno_*.json`, ready for the desk to register.
 
 | Distance | RGB colour (`set_color`) | Digit (`show_digit`) | Alert level (`alert`) | Light colour with `--light` |
 | --- | --- | --- | --- | --- |
