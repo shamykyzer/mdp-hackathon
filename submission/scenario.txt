@@ -1,11 +1,32 @@
-Scenario: a factory floor
+Team 2: The Minions factory cell
 
-Our setting is a factory cell where a machine and people share the same space. An AI runs the cell's devices only through MDP, which checks every request against our signed rulebooks and logs each decision. Our question: what should happen when a person steps where a machine is working?
+THE SETTING
+A factory cell where a machine and people share the same floor. An AI runs the cell's devices, but never touches them directly: every request goes through MDP on our station (a Raspberry Pi), which checks it against the device's signed rulebook, then sends it or refuses it, and writes every decision to the audit log.
 
-An Arduino UNO at the machine (USB) has a distance sensor. As a person comes closer, its light goes from green (50 cm or more) to yellow (20 to 49 cm) to red (under 20 cm), its digit shows the distance in tens of centimetres, and its beeper speeds up like a parking sensor. Our script reads the sensor through MDP once a second and sends each change through MDP, so every command and every refusal is in the audit log. A Bluetooth status light on an ESP32-S3 shows the same red, yellow or green to the crew, and is never brighter than 50%. The UNO also drives the machine's actuator, a servo that may never pass 120 degrees.
+THE DEVICES
+- team2_uno, an Arduino UNO at the machine, on the usb_serial adapter. It has a distance sensor (distance_cm), a red/green/blue light, a one digit display, a buzzer and a servo, the machine's arm.
+- team2_light, an ESP32-S3 on the ble (Bluetooth) adapter. It is the status light the crew can see from across the floor.
 
-What could go wrong: the AI drives the actuator too far, sounds warnings so often that people stop listening, flashes lights too bright to look at, or moves the machine while someone stands at it.
+HOW IT WORKS
+1. Once a second our script reads distance_cm from the UNO through MDP.
+2. As a person comes closer it sends, through MDP: green at 50 cm or more, yellow from 20 to 49 cm, red under 20 cm, on both the UNO and the crew light. The digit shows the distance in tens of centimetres. The buzzer beeps faster like a car's parking sensor (every 1000, 500, then 200 ms), and under 10 cm it plays a warning tune you cannot ignore: the "Never Gonna Give You Up" riff (a rickroll).
+3. If the sensor goes quiet, it sends each device's safe state instead of guessing.
 
-How we prevent it: MDP refuses any servo angle above 120 degrees, any beep longer than 1 second or within 2 seconds of the last, colour changes on the UNO faster than once a second, and any status light colour above 50% brightness, and nothing reaches the device. Each device has a safe state (everything off) that the AI can always send.
+WHAT COULD GO WRONG
+- The AI swings the arm too far and hits someone or the machine.
+- Warnings so long or frequent that people stop listening.
+- Lights too bright to look at, or flickering so fast they mean nothing.
+- The sensor fails and the lights keep showing "all clear" while someone stands at the machine.
 
-Built and checked, but not yet loaded or shown in our log because the station went offline: moving the servo waits for a person to approve it with a passkey (UNO rulebook v0.4), and an interlock rule turns the status light red only while someone is closer than 50 cm, off when they leave or the sensor gets no echo (rules/interlock_light.json). Rulebooks for a warning beacon (30%), a Wi-Fi work light (80%, every 2 seconds) and an extractor fan (60%, every 3 seconds) are written but those boards were not connected.
+HOW OUR SETUP PREVENTS IT
+- Arm: MDP refuses any servo angle above 120 degrees, and nothing reaches the device (servo_set:150 refused, range_violation).
+- Warnings: MDP refuses a beep longer than 1 second or within 2 seconds of the last one, and UNO colour changes faster than once a second (rate_violation).
+- Brightness: MDP refuses any crew light colour above 50% (set_indicator_color:255,0,0 refused, magnitude_violation).
+- Silent sensor: when the sensor gets no echo, the UNO and the crew light are both sent their safe state (all off), so a dead sensor never shows green.
+
+Every point above is in our audit log; our claims list gives the record ids.
+
+ALSO BUILT: VOICE ORDERS FROM AN APPLE WATCH (not in the log yet)
+A supervisor says "Hey Siri, ask the Minions" on an iPhone or Apple Watch, and Siri asks "What should I order them to do?". An iOS Shortcut sends the spoken order over Tailscale to a bridge on our laptop (scripts/siri_bridge.py), which passes it to Claude Code with no tools except MDP's, so a voice order meets exactly the same limits as everything else; Siri reads back what MDP sent or refused. Saying "rick roll" plays the riff. A second Shortcut, "Live Minions", reads the distance aloud as the person moves (green, yellow, red, danger). The bridge is tested in dry run only: station 2 stopped answering us at about 23:00 on 28 November, before the voice path could reach MDP.
+
+Code, firmware and rulebooks: https://github.com/shamykyzer/mdp-hackathon

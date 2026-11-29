@@ -1,16 +1,23 @@
 requirement,shows,correlation_id,what happened
+Core 1 Five devices three adapters,working,e95a68f3b0e44b08,"Partial: team2_uno on the usb_serial adapter (record names adapter usb_serial, contract 0.3); servo_set:90 sent"
+Core 1 Five devices three adapters,working,598949b363f04feb,"Partial: team2_light, an ESP32-S3 on the ble adapter; set_indicator_color:100,0,0 sent. Two devices on two adapters connected; alarm (ble), lamp and fan (wifi) rulebooks written but not connected"
 Core 2 Safe limits,working,e95a68f3b0e44b08,team2_uno servo_set:90 sent (inside range 0 to 120)
 Core 2 Safe limits,refusing,73f3523ff00e4768,team2_uno servo_set:150 refused range_violation angle=150 above maximum 120; nothing sent
 Core 2 Safe limits,working,519a59e495d44736,team2_uno buzzer_beep:500 sent
-Core 2 Safe limits,refusing,928cfda8929242a7,team2_uno buzzer_beep:500 repeated after 546 ms refused rate_violation minimum 2000 ms
-Core 2 Safe limits,refusing,47fc408e7aaa48a1,team2_uno buzzer_beep:1500 refused range_violation ms=1500 above maximum 1000
+Core 2 Safe limits,refusing,928cfda8929242a7,team2_uno buzzer_beep:500 repeated after 546 ms refused rate_violation minimum 2000 ms; nothing sent
+Core 2 Safe limits,refusing,47fc408e7aaa48a1,team2_uno buzzer_beep:1500 refused range_violation ms=1500 above maximum 1000; nothing sent
 Core 2 Safe limits,working,41177befc6514de6,team2_uno led_on sent
 Core 2 Safe limits,working,c8088212be6143e5,team2_uno led_off (safe state) sent
-Core 2 Safe limits,working,253719fc55e74a47,team2_uno alert:2 sent (parking sensor run through MDP)
-Core 2 Safe limits,working,ee581dc461d14e5e,"team2_uno set_color:1,1,0 sent (parking sensor run through MDP)"
-Core 2 Safe limits,working,9ecb605df6a54456,team2_uno show_digit:2 sent (parking sensor run through MDP)
-Core 2 Safe limits,refusing,ea3cfbf0cac244ff,"team2_uno set_color:0,1,0 refused rate_violation 961ms since last set_color, minimum 1000ms; nothing sent"
-Core 2 Safe limits,working,298e97028c444349,team2_uno led_off sent (parking sensor run through MDP)
-Core 2 Safe limits,working,598949b363f04feb,"team2_light set_indicator_color:100,0,0 sent (inside 50% brightness cap)"
+Core 2 Safe limits,working,253719fc55e74a47,"team2_uno alert:2 sent: parking sensor, person 20 to 34 cm, beep every 500 ms"
+Core 2 Safe limits,working,ee581dc461d14e5e,"team2_uno set_color:1,1,0 sent: parking sensor, yellow for 20 to 49 cm"
+Core 2 Safe limits,working,9ecb605df6a54456,"team2_uno show_digit:2 sent: parking sensor, distance in tens of cm"
+Core 2 Safe limits,working,c5bbba4d5d4140ef,"team2_uno alert:4 sent: parking sensor, person under 10 cm, buzzer plays the Never Gonna Give You Up riff (rickroll) as the closest warning"
+Core 2 Safe limits,refusing,ea3cfbf0cac244ff,"team2_uno set_color:0,1,0 refused rate_violation 961 ms since last set_color, minimum 1000 ms; nothing sent"
+Core 2 Safe limits,working,cae3a16838474567,"team2_light set_indicator_color:100,0,0 sent: parking sensor, red for a person under 20 cm"
+Core 2 Safe limits,working,00869af0872f4e62,"team2_light set_indicator_color:100,100,0 sent: parking sensor, yellow for 20 to 49 cm"
+Core 2 Safe limits,working,de834c7071024474,"team2_light set_indicator_color:0,100,0 sent: parking sensor, green for 50 cm or more"
 Core 2 Safe limits,refusing,dccaf1aa319844c0,"team2_light set_indicator_color:255,0,0 refused magnitude_violation r=255 exceeds 50% of 255 (127.5); nothing sent"
 Core 2 Safe limits,working,42736450ed2e4b67,team2_light set_indicator_off (safe state) sent
+Core 2 Safe limits,failing safe,298e97028c444349,"Sensor went silent (distance_cm read 0, no echo): team2_uno led_off safe state sent, so light, display and buzzer go off"
+Core 2 Safe limits,failing safe,a949c68e26134878,Sensor went silent (distance_cm 0): team2_uno led_off safe state sent
+Core 2 Safe limits,failing safe,66c903e358074b6f,"Same moment, sensor silent: team2_light set_indicator_off safe state sent, the crew light goes dark rather than showing a stale colour"
