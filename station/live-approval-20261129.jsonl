@@ -1,0 +1,37 @@
+{
+  "content": [
+    {
+      "text": "{\"status\":\"pending_approval\",\"error\":\"approval_pending\",\"detail\":\"servo_set is medium risk and is held awaiting human_confirmation (confirmation by an approver). Approve it at the digest below before it expires; silence is a refusal\",\"constraint\":{\"digest\":\"2cff2e826f5d0881377639ede4a5eab1802c9edc63166963f57fee36d746ae8b\",\"expires_at\":1795919050.2858205},\"outcome\":\"human_confirmation\",\"device_id\":\"team2_uno\",\"invocation\":\"team2_uno.usb_serial.servo_set:90\",\"correlation_id\":\"4546a741b8ee4aaa\",\"message\":\"Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and approval set to the digest. It expires; silence is a refusal.\"}",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "status": "pending_approval",
+    "error": "approval_pending",
+    "detail": "servo_set is medium risk and is held awaiting human_confirmation (confirmation by an approver). Approve it at the digest below before it expires; silence is a refusal",
+    "constraint": {
+      "digest": "2cff2e826f5d0881377639ede4a5eab1802c9edc63166963f57fee36d746ae8b",
+      "expires_at": 1795919050.2858205
+    },
+    "outcome": "human_confirmation",
+    "device_id": "team2_uno",
+    "invocation": "team2_uno.usb_serial.servo_set:90",
+    "correlation_id": "4546a741b8ee4aaa",
+    "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and approval set to the digest. It expires; silence is a refusal."
+  }
+}
+10:42:15 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "3080108556b64fc8", "constraint": {"digest": "cbead4b2c6f260da6ecebda9ee974bdfe2f430b42744a91141a179dc69743645", "expires_at": 1795919118.6755688}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:43:16 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "e297f81c4e424f2b", "constraint": {"digest": "a2896b1233c343a05016631c5e679eeed472685fef205c6d52c9f8508692f266", "expires_at": 1795919178.8751318}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:44:16 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "2a26a9e6f8524e3c", "constraint": {"digest": "3879102a84614aef0b02058419f5c8b67b44d827d33097695a28c098dd208830", "expires_at": 1795919239.2507665}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:45:16 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "c4171298286e4849", "constraint": {"digest": "6278e6d902af3f8c9e2688ed5b88466011d30bb187528c74e76077f210a05fe9", "expires_at": 1795919299.4807718}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:46:18 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "4da41eb44bab4988", "constraint": {"digest": "0783095723a9d72dd369a049361b46d9116462fb43b65a5be8756ef4dc6d9d49", "expires_at": 1795919361.0505173}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:47:18 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "70e477da4b264591", "constraint": {"digest": "a678e7be92a8aa8dc4e89f0490d73095572c672ec64d2fc1af20496b981cf138", "expires_at": 1795919421.2710133}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:48:18 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "30ff6b5d95f54f47", "constraint": {"digest": "ddf27c703e6b11be22fe4f1a5f047b4710dfd8ed267956550fc81a52c724a387", "expires_at": 1795919481.5841134}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:49:19 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "1070d396a26840d4", "constraint": {"digest": "1a8ed0b36f534869ba981cc8a9f8c3751b651512d3fca00bf7bd0e29b0e057c5", "expires_at": 1795919541.8565063}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:50:19 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "74a110ce79ca4d96", "constraint": {"digest": "4029e471cc2b269ee4898dfa9ff265a59bf72cbe9f08a3d4b9121e0e9333512e", "expires_at": 1795919602.197367}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and ap
+10:51:19 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "3777bc1191b248ef", "constraint": {"digest": "2bb45678e93394a1d85869814cfded1d33ba1dcf8f73f6449a2d5253133acf95", "expires_at": 1795919662.378591}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and ap
+10:52:19 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "70cd1a3e16aa4742", "constraint": {"digest": "bf84d9973f7ec30822ae846eac7b0f4bbfe6e5665f6f6a9c240cf640e40a604c", "expires_at": 1795919722.582461}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and ap
+10:53:20 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "e5625532ccaf4cfe", "constraint": {"digest": "f75d70cbb2eadd07e009640681ca2212d473b708019d094b7a63efa010bc3b8d", "expires_at": 1795919782.9568975}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:54:20 {"status": "pending_approval", "error": "approval_pending", "correlation_id": "2f0b584f200f4ab4", "constraint": {"digest": "8c8abe20d1e9f6692ff64b200af180879b5a57401d2407b4a22e59b347b5aaad", "expires_at": 1795919843.3070476}, "message": "Held for human confirmation, and not approved while this call waited. Ask the user to approve it on the approval surface, then call invoke_direct again with the same invocation and a
+10:56:12 {"status": "sent", "error": null, "correlation_id": "cdb8eef5538141cc", "constraint": null, "message": "Invocation passed the contract check and was queued for the device."}

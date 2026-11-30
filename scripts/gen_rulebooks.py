@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generate MDP rulebook CSVs for this team from the organisers' guide examples.
 
-Reads TEAM from config.env (shell-style KEY=value) and writes seven files into
+Reads TEAM from config.env (shell-style KEY=value) and writes CSVs into
 rulebooks/: lamp (Path A), light (Path B), uno (Arduino UNO starter), a
 light variant with human approval (core requirement 3), fan, alarm, and a
-uno display variant for the team's own UNO sketch (firmware/team2_uno_display).
+UNO display, approval and music variants for the team's own UNO sketch
+(firmware/team2_uno_display).
 
 The lamp, light, uno and approval values are copied from docs/mdp-team-guide.md.
 The fan (60% cap, 3000 ms rate) and alarm (30% cap) limits, and the uno
@@ -267,6 +268,34 @@ def uno_approval(team):
     return rb
 
 
+def uno_music(team):
+    rb = uno_approval(team)
+    rb["version"] = "0.5"
+    notes = [f"n{i}" for i in range(1, 17)]
+    params = ["tempo_ms"] + notes
+    rb["capabilities"].insert(-1, {
+        "name": "play_melody", "kind": "action",
+        "description": "Play 16 steps of 100 to 500 ms each. Use MIDI notes 48 to 96 "
+                       "or 0 for a rest. Pad shorter melodies with 0.",
+        "usage": "invoke play_melody:" + ",".join(f"{{{p}}}" for p in params),
+        "risk": "medium",
+        "params": [{"name": p, "type": "int"} for p in params],
+        "safe_state_command": "led_off", "outcome": "permit",
+    })
+    rb["policies"].append({
+        "key": "melody",
+        "value": "Melody: at most 16 notes and 8 seconds, C3 to C7 only, at most one every 10 s",
+    })
+    rb["constraints"] += [
+        {"capability": "play_melody", "param": "tempo_ms", "type": "range",
+         "min": 100, "max": 500},
+        *({"capability": "play_melody", "param": p, "type": "range",
+           "min": 0, "max": 96} for p in notes),
+        {"capability": "play_melody", "type": "rate", "min_interval_ms": 10000},
+    ]
+    return rb
+
+
 def to_row(rb):
     return [
         rb["device_id"], rb["device_name"], rb["model"], rb["manufacturer"],
@@ -297,6 +326,7 @@ def build_all(team):
         f"team{team}_uno-rulebook-display.csv": uno_display(team),
         # Core requirement 3 on the UNO: servo_set waits for a passkey.
         f"team{team}_uno-rulebook-approval.csv": uno_approval(team),
+        f"team{team}_uno-rulebook-music.csv": uno_music(team),
     }
 
 

@@ -15,3 +15,11 @@ __pycache__/
 firmware/build-src/
 # board addresses read from serial after flashing
 firmware/addresses/
+# runtime state and raw logs from the demo programs
+station/menu-*.log
+station/menu-*.pid
+station/light-hold
+station/ai-parking-*.jsonl
+station/health-light-*.jsonl
+station/siri-*.jsonl
+sentinel/__pycache__/

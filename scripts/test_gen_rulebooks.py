@@ -4,7 +4,8 @@
 Extracts the ```csv blocks from docs/mdp-team-guide.md, picks the ones for
 team1_lamp, team1_light and team1_uno, and compares them byte for byte with
 the generator's output (trailing newlines ignored). Also checks the approval
-variant differs from the light row only in outcome and version.
+variant differs from the light row only in outcome and version, and checks
+the UNO music variant against the approval row.
 """
 import csv
 import html
@@ -126,6 +127,49 @@ def main():
                 failures += 1
             else:
                 print(f"PASS {fname}: parses, limits exactly {w['constraints']}")
+
+    filename = "team2_uno-rulebook-music.csv"
+    team2 = gen.build_all("2")
+    approval = team2["team2_uno-rulebook-approval.csv"]
+    params = ["tempo_ms"] + [f"n{i}" for i in range(1, 17)]
+    melody = {"capability": "play_melody"}
+    expected_music = dict(
+        approval,
+        version="0.5",
+        capabilities=approval["capabilities"][:-1] + [{
+            "name": "play_melody", "kind": "action",
+            "description": "Play 16 steps of 100 to 500 ms each. Use MIDI notes 48 to 96 "
+                           "or 0 for a rest. Pad shorter melodies with 0.",
+            "usage": "invoke play_melody:" + ",".join("{" + p + "}" for p in params),
+            "risk": "medium", "outcome": "permit", "safe_state_command": "led_off",
+            "params": [{"name": p, "type": "int"} for p in params],
+        }] + approval["capabilities"][-1:],
+        policies=approval["policies"] + [{
+            "key": "melody",
+            "value": "Melody: at most 16 notes and 8 seconds, C3 to C7 only, at most one every 10 s",
+        }],
+        constraints=approval["constraints"] + [
+            dict(melody, type="range", param=p, min=lo, max=hi)
+            for p, lo, hi in zip(params, [100] + [0] * 16, [500] + [96] * 16)
+        ] + [dict(melody, type="rate", min_interval_ms=10000)],
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, filename)
+        gen.write_csv(path, team2[filename])
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.reader(f))
+        if (len(rows) == 2 and rows[0] == gen.HEADER
+                and len(rows[1]) == len(gen.HEADER) and rows[1][-3:] == ["", "", ""]):
+            music = dict(zip(gen.HEADER[:-3], rows[1][:-3]))
+            for col in ("capabilities", "policies", "constraints"):
+                music[col] = json.loads(music[col])
+        else:
+            music = None
+        if music == expected_music:
+            print(f"PASS {filename}: approval row plus play_melody and its limits, version 0.5")
+        else:
+            print(f"FAIL {filename}: unexpected differences from the expected music row")
+            failures += 1
 
     print(f"{'OK' if failures == 0 else 'FAILED'}: {failures} failure(s)")
     return 1 if failures else 0

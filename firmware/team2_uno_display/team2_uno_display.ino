@@ -52,6 +52,12 @@
                        including alert:4 again, restarts the 10 s.
                        buzzer_beep plays over a pattern: beats 1 to 3 wait
                        until it ends, and level 4's melody resumes after it.
+    play_melody:<tempo_ms>,<n1>,...,<n16>
+                       plays 16 steps once, each 100 to 500 ms long. Notes
+                       are MIDI 48 to 96 (C3 to C7), or 0 for a rest.
+                       Sets alert level 0. A new melody, alert or led_off
+                       stops playback. A buzzer_beep takes precedence while
+                       the melody clock keeps running.
   After carrying out a command it replies "ACK: <the command>", exactly as
   received. An unknown or malformed command, or one with an out-of-range
   argument, gets no reply and changes nothing, so MDP records it as
@@ -118,6 +124,16 @@ const uint16_t MELODY_MS[] PROGMEM = {
 const byte MELODY_LEN = sizeof(MELODY_HZ) / sizeof(MELODY_HZ[0]);
 const unsigned long MELODY_GAP_MS = 25;
 
+const byte TUNE_STEPS = 16;
+const char TUNE_PREFIX[] = "play_melody:";
+const uint16_t MIDI_HZ[] PROGMEM = {
+  131, 139, 147, 156, 165, 175, 185, 196, 208, 220, 233, 247,
+  262, 277, 294, 311, 330, 349, 370, 392, 415, 440, 466, 494,
+  523, 554, 587, 622, 659, 698, 740, 784, 831, 880, 932, 988,
+  1047, 1109, 1175, 1245, 1319, 1397, 1480, 1568, 1661, 1760, 1865, 1976,
+  2093,
+};
+
 // Bit i is segment i (A = bit 0 ... DP = bit 7).
 const byte DIGITS[10] = {
   0b00111111,  // 0: A B C D E F
@@ -133,8 +149,10 @@ const byte DIGITS[10] = {
 };
 
 Servo servo;
-char line[64];
+char line[80];
 byte lineLen = 0;
+bool lineInvalid = false;
+bool lineHasCR = false;
 unsigned long seq = 0;
 unsigned long lastTelemetry = 0;
 int lastButton = HIGH;
@@ -148,6 +166,10 @@ unsigned long melodyNoteMs = 0;    // how long that note's step lasts
 unsigned long manualBeepStart = 0; // last buzzer_beep, so a pattern waits for it
 unsigned long manualBeepMs = 0;
 unsigned long lastButtonChange = 0;
+byte tuneNotes[TUNE_STEPS];
+uint16_t tuneStepMs = 0;  // 0 when idle
+unsigned long tuneStart = 0;
+byte tuneStep = TUNE_STEPS;
 
 void setColor(bool r, bool g, bool b) {
   digitalWrite(LED_PIN, r ? HIGH : LOW);
@@ -183,6 +205,7 @@ void playMelodyNote() {
 // tone() runs on a hardware timer, and updateAlert() does the rhythm.
 void setAlert(byte level) {
   noTone(BUZZER_PIN);
+  tuneStepMs = 0;
   alertToneOn = false;
   manualBeepMs = 0;
   melodyIndex = 0;  // any level change restarts the melody at note 0
@@ -195,6 +218,26 @@ void setAlert(byte level) {
     lastAlertBeat = millis();
   } else {
     digitalWrite(BUZZER_PIN, LOW);
+  }
+}
+
+void updateTune() {
+  if (tuneStepMs == 0) return;
+  unsigned long elapsed = millis() - tuneStart;
+  if (elapsed >= (unsigned long)tuneStepMs * TUNE_STEPS) {
+    tuneStepMs = 0;
+    return;
+  }
+  if (manualBeepActive()) return;
+  byte step = elapsed / tuneStepMs;
+  if (step == tuneStep) return;
+  tuneStep = step;
+  byte note = tuneNotes[step];
+  unsigned long remaining = tuneStepMs - elapsed % tuneStepMs;
+  if (note && remaining > MELODY_GAP_MS) {
+    tone(BUZZER_PIN, pgm_read_word(&MIDI_HZ[note - 48]), remaining - MELODY_GAP_MS);
+  } else {
+    noTone(BUZZER_PIN);
   }
 }
 
@@ -302,6 +345,37 @@ bool digitArg(const char *command, byte &digit) {
   return true;
 }
 
+bool startTune(const char *command) {
+  const size_t prefixLen = sizeof(TUNE_PREFIX) - 1;
+  if (strncmp(command, TUNE_PREFIX, prefixLen) != 0) return false;
+  const char *arg = command + prefixLen;
+  byte notes[TUNE_STEPS];
+  uint16_t tempo = 0;
+  for (byte i = 0; i <= TUNE_STEPS; i++) {
+    if (*arg < '0' || *arg > '9') return false;
+    uint16_t value = 0;
+    do {
+      value = value * 10 + (*arg++ - '0');
+      if (value > 500) return false;
+    } while (*arg >= '0' && *arg <= '9');
+    if (*arg++ != (i == TUNE_STEPS ? '\0' : ',')) return false;
+    if (i == 0) {
+      if (value < 100) return false;
+      tempo = value;
+    } else {
+      if (value != 0 && (value < 48 || value > 96)) return false;
+      notes[i - 1] = value;
+    }
+  }
+  setAlert(0);
+  memcpy(tuneNotes, notes, sizeof(notes));
+  tuneStepMs = tempo;
+  tuneStart = millis();
+  tuneStep = TUNE_STEPS;
+  updateTune();
+  return true;
+}
+
 void handle(const char *command) {
   long value;
   bool r, g, b;
@@ -320,6 +394,7 @@ void handle(const char *command) {
     manualBeepMs = (unsigned long)min(value, (long)MAX_BEEP_MS);
     manualBeepStart = millis();
     alertToneOn = false;  // level 4 resumes in updateAlert() after the beep
+    tuneStep = TUNE_STEPS;  // resume the current tune step if time remains
     tone(BUZZER_PIN, 1000, manualBeepMs);
   } else if (argument(command, "servo_set", value) && value >= 0 &&
              value <= 180) {
@@ -334,7 +409,7 @@ void handle(const char *command) {
     setSegments(0);
   } else if (alertArg(command, level)) {
     setAlert(level);
-  } else {
+  } else if (!startTune(command)) {
     return;  // unknown or malformed command: no ACK
   }
   ack(command);
@@ -381,10 +456,17 @@ void loop() {
     char c = Serial.read();
     if (c == '\n') {
       line[lineLen] = '\0';
-      if (lineLen) handle(line);
+      if (lineLen && (!lineInvalid ||
+          strncmp(line, TUNE_PREFIX, sizeof(TUNE_PREFIX) - 1) != 0)) handle(line);
       lineLen = 0;
-    } else if (c != '\r' && lineLen < sizeof(line) - 1) {
-      line[lineLen++] = c;
+      lineInvalid = false;
+      lineHasCR = false;
+    } else if (c == '\r') {
+      lineInvalid |= lineHasCR;
+      lineHasCR = true;
+    } else {
+      if (lineHasCR || c == '\0' || lineLen >= sizeof(line) - 1) lineInvalid = true;
+      if (lineLen < sizeof(line) - 1) line[lineLen++] = c;
     }
   }
 
@@ -396,6 +478,7 @@ void loop() {
   }
 
   updateAlert();
+  updateTune();
 
   if (millis() - lastTelemetry >= TELEMETRY_EVERY_MS) {
     lastTelemetry = millis();

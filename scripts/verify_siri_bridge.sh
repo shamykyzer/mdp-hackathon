@@ -62,6 +62,11 @@ check 'empty body' 400 'invalid or empty text' "$url" -H "X-Bridge-Secret: $secr
 check 'good request' 200 'Dry run: I heard hello' "$url" -H "X-Bridge-Secret: $secret" --data 'hello'
 check 'GET with header and no text' 400 'invalid or empty text' "$url" -H "X-Bridge-Secret: $secret"
 check 'GET with query' 200 'Dry run: I heard hello' "$url?k=$secret&q=hello"
+check 'GET with rick roll' 200 'Dry run: menu key 4.' "$url?k=$secret&q=rick%20roll"
+check 'GET with stop everything' 200 'Dry run: menu key 0.' "$url?k=$secret&q=Stop%20everything."
+check 'GET with seven' 200 'Dry run: menu key 7.' "$url?k=$secret&q=seven"
+check 'GET with face' 200 'Dry run: menu key f.' "$url?k=$secret&q=face"
+check 'GET with AI parking' 200 'Dry run: menu key a.' "$url?k=$secret&q=ai%20parking"
 check 'GET with wrong secret' 403 'forbidden' "$url?k=wrong&q=hello"
 check 'GET with no text' 400 'invalid or empty text' "$url?k=$secret"
 check 'GET other path' 404 'not found' "${url%/ask}/other"

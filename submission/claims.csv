@@ -21,3 +21,8 @@ Core 2 Safe limits,working,42736450ed2e4b67,team2_light set_indicator_off (safe 
 Core 2 Safe limits,failing safe,298e97028c444349,"Sensor went silent (distance_cm read 0, no echo): team2_uno led_off safe state sent, so light, display and buzzer go off"
 Core 2 Safe limits,failing safe,a949c68e26134878,Sensor went silent (distance_cm 0): team2_uno led_off safe state sent
 Core 2 Safe limits,failing safe,66c903e358074b6f,"Same moment, sensor silent: team2_light set_indicator_off safe state sent, the crew light goes dark rather than showing a stale colour"
+Core 3 Human approval,working,409455ab975e4c85,"team2_uno servo_set:90 held: rulebook v0.4 makes servo_set wait for human confirmation (record 1 of 3, the hold)"
+Core 3 Human approval,working,7e9d57d6a0cf42f9,"approval.granted: a person approved the held servo_set with a passkey (Face ID) on the approval page (record 2 of 3, the approval)"
+Core 3 Human approval,working,cdb8eef5538141cc,"team2_uno servo_set:90 dispatched and acknowledged only after the approval (record 3 of 3, the send)"
+Core 3 Human approval,refusing,2f0b584f200f4ab4,team2_uno servo_set:90 held and never approved: it expired and nothing was sent (silence is a refusal)
+Core 3 Human approval,refusing,3080108556b64fc8,"team2_uno servo_set:90 held and never approved: expired, nothing sent"

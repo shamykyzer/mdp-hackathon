@@ -1,0 +1,63 @@
+{
+ "correlation_id": "3080108556b64fc8",
+ "found": 3,
+ "rule_ids": [],
+ "triggering_events": [],
+ "policy_checks": [
+  {
+   "ts": 1795918998.6757026,
+   "event": "actuation.denied",
+   "invocation": "team2_uno.usb_serial.servo_set:90",
+   "reason": "approval_pending",
+   "outcome": "human_confirmation",
+   "risk": "medium",
+   "contract_version": "0.4"
+  }
+ ],
+ "records": [
+  {
+   "actor": "team2",
+   "capability": "servo_set",
+   "correlation_id": "3080108556b64fc8",
+   "device_id": "team2_uno",
+   "event": "lock.acquired",
+   "hash": "ea7698f0002ea28337e4794106d194854b2fe0e76c98f3e754a0b06606db6623",
+   "iso": "2026-11-29T02:23:18",
+   "owner": "direct:45d6d097011e",
+   "prev": "6fde860bf91efb15dbc32925b89e64f067315399b70fd43e3221fc2124230fc2",
+   "ts": 1795918998.6742752
+  },
+  {
+   "actor": "team2",
+   "adapter": "usb_serial",
+   "contract_version": "0.4",
+   "correlation_id": "3080108556b64fc8",
+   "detail": "servo_set is medium risk and is held awaiting human_confirmation (confirmation by an approver). Approve it at the digest below before it expires; silence is a refusal",
+   "device_id": "team2_uno",
+   "event": "actuation.denied",
+   "hash": "2d9ddb27090b8e8cffac3b285b2c01b0582490706faf072e900488f4efe72dcd",
+   "interface": "servo_set",
+   "invocation": "team2_uno.usb_serial.servo_set:90",
+   "iso": "2026-11-29T02:23:18",
+   "issuer": "nearhuman-dev",
+   "kind": "action",
+   "outcome": "human_confirmation",
+   "prev": "ea7698f0002ea28337e4794106d194854b2fe0e76c98f3e754a0b06606db6623",
+   "reason": "approval_pending",
+   "risk": "medium",
+   "ts": 1795918998.6757026
+  },
+  {
+   "actor": "team2",
+   "capability": "servo_set",
+   "correlation_id": "3080108556b64fc8",
+   "device_id": "team2_uno",
+   "event": "lock.released",
+   "hash": "051f1daf8db49bf14ee0d5bcb1379cfd410226718ef598d29fed73645c2df4d3",
+   "iso": "2026-11-29T02:23:18",
+   "owner": "direct:45d6d097011e",
+   "prev": "2d9ddb27090b8e8cffac3b285b2c01b0582490706faf072e900488f4efe72dcd",
+   "ts": 1795918998.6760528
+  }
+ ]
+}

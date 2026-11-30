@@ -1,0 +1,88 @@
+{
+ "correlation_id": "de834c7071024474",
+ "found": 5,
+ "rule_ids": [],
+ "triggering_events": [],
+ "policy_checks": [
+  {
+   "ts": 1795877651.7019088,
+   "event": "actuation.dispatched",
+   "invocation": "team2_light.ble.set_indicator_color:0,100,0",
+   "risk": "medium",
+   "contract_version": "0.1"
+  }
+ ],
+ "records": [
+  {
+   "actor": "team2",
+   "capability": "set_indicator_color",
+   "correlation_id": "de834c7071024474",
+   "device_id": "team2_light",
+   "event": "lock.acquired",
+   "hash": "b2049891360755d928e0f087bed7b381350784fe7f4614663c154e983fb8e1c7",
+   "iso": "2026-11-28T14:54:11",
+   "owner": "direct:fac3fa85d98a",
+   "prev": "ce4c4a9bf1ba4cd94a6f0510bd9d0626131613c3dee3f64439f47a17ba8b4f0b",
+   "ts": 1795877651.700847
+  },
+  {
+   "actor": "team2",
+   "adapter": "ble",
+   "contract_version": "0.1",
+   "correlation_id": "de834c7071024474",
+   "device_id": "team2_light",
+   "event": "actuation.dispatched",
+   "hash": "838b4d04d43c14892b2c6f60c87ca67087abd8434b4ea2969ffab44e8614a245",
+   "interface": "set_indicator_color",
+   "invocation": "team2_light.ble.set_indicator_color:0,100,0",
+   "iso": "2026-11-28T14:54:11",
+   "issuer": "nearhuman-dev",
+   "kind": "action",
+   "prev": "b2049891360755d928e0f087bed7b381350784fe7f4614663c154e983fb8e1c7",
+   "risk": "medium",
+   "ts": 1795877651.7019088
+  },
+  {
+   "actor": "team2",
+   "adapter": "ble",
+   "correlation_id": "de834c7071024474",
+   "device_id": "team2_light",
+   "event": "action.succeeded",
+   "hash": "20624310709da40bec646905e8a39924851fdb7181b1f1570f9935c951bce150",
+   "interface": "set_indicator_color",
+   "iso": "2026-11-28T14:54:11",
+   "kind": "action",
+   "payload": "set_indicator_color:0,100,0",
+   "prev": "838b4d04d43c14892b2c6f60c87ca67087abd8434b4ea2969ffab44e8614a245",
+   "risk": "medium",
+   "ts": 1795877651.757392
+  },
+  {
+   "actor": "team2",
+   "adapter": "ble",
+   "correlation_id": "de834c7071024474",
+   "device_id": "team2_light",
+   "event": "action.acknowledged",
+   "hash": "8076d09f18ea696f08a8527bb7f5cc90ba074367e6040448f90467d528c9cf02",
+   "interface": "set_indicator_color",
+   "iso": "2026-11-28T14:54:11",
+   "kind": "action",
+   "payload": "set_indicator_color:0,100,0",
+   "prev": "20624310709da40bec646905e8a39924851fdb7181b1f1570f9935c951bce150",
+   "risk": "medium",
+   "ts": 1795877651.75796
+  },
+  {
+   "actor": "team2",
+   "capability": "set_indicator_color",
+   "correlation_id": "de834c7071024474",
+   "device_id": "team2_light",
+   "event": "lock.released",
+   "hash": "4c26cde2af75486396885db8a45f5d480bb5a16764f5ed43552c7d735f918377",
+   "iso": "2026-11-28T14:54:11",
+   "owner": "direct:fac3fa85d98a",
+   "prev": "8076d09f18ea696f08a8527bb7f5cc90ba074367e6040448f90467d528c9cf02",
+   "ts": 1795877651.7583609
+  }
+ ]
+}

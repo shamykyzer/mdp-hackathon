@@ -1,0 +1,26 @@
+{
+ "correlation_id": "7e9d57d6a0cf42f9",
+ "found": 1,
+ "rule_ids": [],
+ "triggering_events": [],
+ "policy_checks": [],
+ "records": [
+  {
+   "actor": "anonymous",
+   "capability": "servo_set",
+   "correlation_id": "7e9d57d6a0cf42f9",
+   "credential_id": "Wm-YmmhrhpgpV7ZPbTsFKUr5xvo",
+   "device_id": "team2_uno",
+   "digest": "52e4c7ec7cbd1f133fc8f1fd8f9dc73a127f05eb1d2168e59ef1f34504ae9b95",
+   "event": "approval.granted",
+   "hash": "1328227699ee3a7654bec718f8b9e540868f9829639f000ace79f65b37add71e",
+   "iso": "2026-11-29T02:38:10",
+   "outcome": "human_confirmation",
+   "prev": "311933cd3f7dacbf5290667f76e9db3f63c79d4998f9d8fc5a2f2a63e890a8ea",
+   "principal": "team2",
+   "risk": "medium",
+   "still_needed": 0,
+   "ts": 1795919890.0193965
+  }
+ ]
+}
